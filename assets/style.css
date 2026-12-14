@@ -115,3 +115,8 @@ a.dot{text-decoration:none}
 .board td:first-child{border-inline-start:1.5px solid var(--line);border-radius:10px 0 0 10px;font-weight:700;width:2.5em}
 .board td:last-child{border-inline-end:1.5px solid var(--line);border-radius:0 10px 10px 0;font-weight:700;text-align:end;width:4em}
 .board tr.me td{background:var(--c2);border-color:var(--c)}
+.rules{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 auto 20px;max-width:360px;font-size:15px}
+.rules p{margin:4px 0}
+.hot{background:var(--sun);color:#1B2633;border-radius:12px;padding:8px 10px;margin-top:8px!important}
+.why{max-width:30em;margin:0 auto;font-size:15px}
+.why p{margin:4px 0}

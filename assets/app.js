@@ -53,22 +53,30 @@ const done=()=>S.questions.filter(q=>S.done[q.id]).length;
 const next=()=>S.questions.find(q=>!S.done[q.id]);
 const nMain=()=>S.questions.filter(q=>!q.bonus).length,hasBonus=()=>S.questions.some(q=>q.bonus);
 
+const TK='🎟️';
+const bol=n=>`${n} ${n===1?'boleto':'boletos'}`;
+function rulesHtml(){const R=S.rules,n=nMain(),need=Math.min(R.min,n);
+ return `<div class="rules"><p><b>${need} de ${n} bien</b> = ${bol(R.tmin)} ${TK}</p><p><b>${n} de ${n} bien</b> = ${bol(R.tall)} ${TK}${TK}</p>
+ ${hasBonus()&&R.tbon?`<p><b>★ Bonus todas bien</b> = +${bol(R.tbon)}</p>`:''}
+ ${R.n&&R.mult>1?`<p class="hot">⚡ Los <b>${R.n} primeros</b> del campamento con las ${n} bien reciben <b>el doble</b>.<br>${S.quedan?`Hoy quedan <b>${S.quedan}</b> plazas.`:'Hoy ya se llenaron las plazas.'}</p>`:''}</div>`}
+
 function cover(){const n=S.questions.length,d=done();
  main.innerHTML=`<section class="cover">${head()}<p class="hi">¡Hola, ${esc(S.name)}!</p>
  ${video()}
  <h2 class="bric qt">Preguntas del día</h2>
- ${n?`<p class="lead">¿Leíste bien el capítulo? ${nMain()} preguntas sobre el capítulo${hasBonus()?' y una pregunta bonus para quien miró bien la portada':''}. Solo cuenta tu primera respuesta.</p>
- <div class="plan"><span class="tag">${nMain()} preguntas</span>${hasBonus()?'<span class="tag b">★ 1 bonus</span>':''}<span class="tag">Hoy: ${S.today} puntos</span></div>
- <button class="go" id="start">${d===0?'¡Empezar!':d<n?`Seguir (${d} de ${n})`:'Ver mis puntos'}</button>`
+ ${n?`<p class="lead">¿Leíste bien el capítulo? ${nMain()} preguntas sobre el capítulo${hasBonus()?' y preguntas bonus':''}. Solo cuenta tu primera respuesta, ¡piénsalo bien!</p>
+ ${rulesHtml()}
+ ${d?`<p class="lead">Hoy llevas <b>${bol(S.today)}</b> ${TK}</p>`:''}
+ <button class="go" id="start">${d===0?'¡Empezar!':d<n?`Seguir (${d} de ${n})`:'Ver mis boletos'}</button>`
  :`<p class="lead">Las preguntas del día aparecerán aquí pronto.</p>`}
  <br><button class="ghost" id="out">No soy ${esc(S.name)}</button></section>`;
  const st=document.getElementById('start');if(st)st.onclick=()=>next()?ask():result();
  document.getElementById('out').onclick=()=>{saveMe(null);login()};top()}
 
-function ask(){const q=next();if(!q)return result();cur=q;const n=nMain(),i=S.questions.indexOf(q);
+function ask(){const q=next();if(!q)return result();cur=q;const n=nMain(),i=S.questions.indexOf(q),nb=S.questions.filter(x=>x.bonus).length;
  main.innerHTML=`<div class="bar">${S.questions.map((x,k)=>`<i class="${S.done[x.id]||k===i?(x.bonus?'bo':'on'):''}"></i>`).join('')}</div>
- <div class="qhead"><span>${q.bonus?'Pregunta bonus':`Pregunta ${q.n} de ${n}`}</span><span>${NAMES[DAY-1]}</span></div>
- <section class="box${q.bonus?' bonus':''}">${q.bonus?`<span class="badge">★ Bonus · ¿Miraste bien la portada?</span>`:''}
+ <div class="qhead"><span>${q.bonus?`Pregunta bonus${nb>1?` ${q.n-n} de ${nb}`:''}`:`Pregunta ${q.n} de ${n}`}</span><span>${NAMES[DAY-1]}</span></div>
+ <section class="box${q.bonus?' bonus':''}">${q.bonus?`<span class="badge">★ Bonus</span>`:''}
  <h2 class="q">${esc(q.q)}</h2><div class="opts" role="group">${q.o.map((o,k)=>`<button class="opt" data-i="${k}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>
  <div class="fb" id="fb" aria-live="polite"></div></section><div class="next" id="nx"></div>`;
  main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));top()}
@@ -80,20 +88,24 @@ async function pick(i){const q=cur,btns=[...main.querySelectorAll('.opt')];btns.
   fb.innerHTML='<p>No hay conexión. Toca otra vez tu respuesta.</p>';btns.forEach(b=>{b.disabled=false;b.classList.remove('sel')});return}
  if(s.closed)return closed(s);S=s;const r=s.result;
  btns.forEach((b,k)=>{b.classList.remove('sel');if(k===r.correct)b.classList.add('ok');else if(k===r.choice)b.classList.add('bad')});
- fb.innerHTML=`<h3 class="bric" style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?(q.bonus?'¡Estrella bonus!':'¡Correcto!'):'¡Casi!'}${r.pts?` <span class="plus">+${r.pts}</span>`:''}</h3>
+ fb.innerHTML=`<h3 class="bric" style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?(q.bonus?'¡Bonus correcto!':'¡Correcto!'):'¡Casi!'}</h3>
  ${r.again?'<p><b>Ya habías contestado esta pregunta.</b></p>':''}<p>${esc(r.e)}</p>${r.p?`<span class="pg">Lo encontrarás en la página ${esc(r.p)}</span>`:''}`;
- const last=!next();document.getElementById('nx').innerHTML=`<button class="go" id="nb">${last?'Ver mis puntos':'Siguiente'}</button>`;
+ const last=!next();document.getElementById('nx').innerHTML=`<button class="go" id="nb">${last?'Ver mis boletos':'Siguiente'}</button>`;
  const nb=document.getElementById('nb');nb.onclick=()=>last?result():ask();fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
 
-function result(){const ok=S.questions.filter(q=>S.done[q.id]?.ok).length,n=S.questions.length;
+function result(){const R=S.rules,main_=S.questions.filter(q=>!q.bonus),bon=S.questions.filter(q=>q.bonus);
+ const ok=main_.filter(q=>S.done[q.id]?.ok).length,n=main_.length,need=Math.min(R.min,n),base=ok===n?R.tall:ok>=need?R.tmin:0;
  const rows=S.board.map(r=>`<tr class="${r.me?'me':''}"><td>${r.rank}</td><td>${esc(r.name)}${r.me?' (tú)':''}</td><td>${r.pts}</td></tr>`).join('');
- main.innerHTML=`<section class="res"><div class="qhead" style="justify-content:center"><span>${NAMES[DAY-1]} · Tus puntos</span></div>
- <p class="lbl">Hoy ganaste</p><p class="score">${S.today}<span class="u"> puntos</span></p>
- <p class="lead">Contestaste bien <b>${ok} de ${n}</b> preguntas.</p>
- <div class="list">${S.questions.map(q=>{const d=S.done[q.id];return `<div><span class="m" style="background:${d?(d.ok?'var(--ok)':'var(--bad)'):'var(--line)'}">${d?(d.ok?'✓':'✗'):'·'}</span><span>${q.bonus?'<b>Bonus:</b> ':''}${esc(q.q)}${d?.pts?` <b class="plus">+${d.pts}</b>`:''}</span></div>`}).join('')}</div>
- <div class="stats"><div><small>Total del campamento</small><b>${S.total}</b><small>puntos</small></div>
+ const li=q=>{const d=S.done[q.id];return `<div><span class="m" style="background:${d?(d.ok?'var(--ok)':'var(--bad)'):'var(--line)'}">${d?(d.ok?'✓':'✗'):'·'}</span><span>${q.bonus?'<b>Bonus:</b> ':''}${esc(q.q)}</span></div>`};
+ main.innerHTML=`<section class="res"><div class="qhead" style="justify-content:center"><span>${NAMES[DAY-1]} · Tus boletos</span></div>
+ <p class="lbl">Hoy ganaste</p><p class="score">${S.today}<span class="u"> ${S.today===1?'boleto':'boletos'} ${TK}</span></p>
+ <div class="why"><p>Preguntas del capítulo: <b>${ok} de ${n}</b> bien → ${base?bol(base):`necesitas ${need} para ganar un boleto`}</p>
+ ${bon.length&&R.tbon?`<p>Bonus: ${S.bonusOk?`todas bien → +${bol(R.tbon)}`:'no todas bien esta vez'}</p>`:''}
+ ${S.doble?`<p class="hot">⚡ ¡Estás entre los ${R.n} primeros del campamento! Tus boletos de hoy valen <b>el doble</b>.</p>`:''}</div>
+ <div class="list">${S.questions.map(li).join('')}</div>
+ <div class="stats"><div><small>Boletos del campamento</small><b>${S.total}</b><small>en total</small></div>
  <div><small>Tu puesto</small><b>${S.rank?S.rank+'º':'–'}</b><small>${S.rank?`de ${S.of}`:'usuario de prueba'}</small></div></div>
- ${rows?`<h2 class="bric qt">Tabla del grupo</h2><table class="board"><thead><tr><th>#</th><th>Nombre</th><th>Puntos</th></tr></thead><tbody>${rows}</tbody></table>`:''}
+ ${rows?`<h2 class="bric qt">Tabla del grupo</h2><table class="board"><thead><tr><th>#</th><th>Nombre</th><th>${TK}</th></tr></thead><tbody>${rows}</tbody></table>`:''}
  ${next()?'<button class="go" id="more">Seguir contestando</button><br>':''}<button class="ghost" id="back">Volver al vídeo</button></section>`;
  const m=document.getElementById('more');if(m)m.onclick=ask;document.getElementById('back').onclick=cover;top();
  const mine=main.querySelector('tr.me');if(mine&&S.board.length>12)mine.scrollIntoView({block:'center'})}

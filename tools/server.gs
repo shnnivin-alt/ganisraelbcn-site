@@ -39,40 +39,65 @@ function dayFor(p, u) {
   }
   return { d: d };
 }
-function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
 function questions(u, d) {
   var q = rows('Preguntas').filter(function (r) { return norm(r.grupo) === norm(d.grupo) && String(r.dia) === String(d.dia); });
-  var main = q.filter(function (r) { return norm(r.tipo) !== 'bonus'; });
-  var bon = q.filter(function (r) { return norm(r.tipo) === 'bonus'; });
-  if (bon.length) main.push(bon[hash(norm(u.usuario) + d.dia) % bon.length]);
-  return main;
+  var isB = function (r) { return norm(r.tipo) === 'bonus'; };
+  return q.filter(function (r) { return !isB(r); }).concat(q.filter(isB));
 }
 function pub(r, i) {
   return { n: i + 1, id: r.id, bonus: norm(r.tipo) === 'bonus', q: r.pregunta, o: [r.a, r.b, r.c, r.d].filter(function (x) { return x !== ''; }) };
 }
 function answers() { return rows('Respuestas'); }
-function score(list, user, c) {
-  var tot = 0, byDay = {};
-  list.forEach(function (r) { if (norm(r.usuario) === norm(user)) { var p = +r.puntos || 0; tot += p; byDay[r.dia] = (byDay[r.dia] || 0) + p; } });
-  return { total: tot, byDay: byDay };
+
+// Boletos (Config): minimo_correctas bien -> boletos_minimo; todas bien -> boletos_todas;
+// todas las bonus bien -> + boletos_bonus; los primeros_doble del campamento (ambos grupos, por día)
+// con todas las de obligatorias bien -> x multiplicador_primeros. Orden = orden de filas en Respuestas.
+function tickets(list, users, c) {
+  var meta = {};
+  rows('Preguntas').forEach(function (r) {
+    var k = norm(r.grupo) + '|' + r.dia; meta[k] = meta[k] || { main: {}, bonus: {}, nm: 0, nb: 0 };
+    if (norm(r.tipo) === 'bonus') { meta[k].bonus[r.id] = 1; meta[k].nb++; } else { meta[k].main[r.id] = 1; meta[k].nm++; }
+  });
+  var test = {}; users.forEach(function (r) { if (norm(r.prueba) === 'si') test[norm(r.usuario)] = 1; });
+  var ud = {}, first = {};
+  list.forEach(function (r) {
+    var m = meta[norm(r.grupo) + '|' + r.dia]; if (!m) return;
+    var k = norm(r.usuario) + '|' + r.dia, x = ud[k] = ud[k] || { u: norm(r.usuario), dia: String(r.dia), m: m, ok: 0, done: 0, bok: 0, bdone: 0 };
+    var ok = r.correcta === 'SI';
+    if (m.main[r.id]) { x.done++; if (ok) x.ok++; if (x.done === m.nm && x.ok === m.nm && !test[x.u]) (first[x.dia] = first[x.dia] || []).push(x.u); }
+    else if (m.bonus[r.id]) { x.bdone++; if (ok) x.bok++; }
+  });
+  var N = +c.primeros_doble || 0, mult = +c.multiplicador_primeros || 1, need0 = +c.minimo_correctas || 0;
+  var by = {};
+  Object.keys(ud).forEach(function (k) {
+    var x = ud[k], need = Math.min(need0, x.m.nm), t = 0;
+    if (x.m.nm && x.ok === x.m.nm) t = +c.boletos_todas || 0; else if (x.m.nm && x.ok >= need) t = +c.boletos_minimo || 0;
+    var bon = x.m.nb > 0 && x.bok === x.m.nb; if (bon) t += +c.boletos_bonus || 0;
+    var pos = (first[x.dia] || []).indexOf(x.u), dbl = pos >= 0 && pos < N; if (dbl) t *= mult;
+    x.t = t; x.bon = bon; x.dbl = dbl; by[k] = x;
+  });
+  return { by: by, first: first, N: N };
 }
-function board(u, list) {
-  var us = rows('Usuarios').filter(function (r) { return norm(r.grupo) === norm(u.grupo) && norm(r.prueba) !== 'si'; });
-  var pts = {}; list.forEach(function (r) { var k = norm(r.usuario); pts[k] = (pts[k] || 0) + (+r.puntos || 0); });
-  var b = us.map(function (r) { return { name: r.nombre, pts: pts[norm(r.usuario)] || 0, me: norm(r.usuario) === norm(u.usuario) }; });
+function board(u, users, T) {
+  var us = users.filter(function (r) { return norm(r.grupo) === norm(u.grupo) && norm(r.prueba) !== 'si'; });
+  var tot = {}; Object.keys(T.by).forEach(function (k) { var x = T.by[k]; tot[x.u] = (tot[x.u] || 0) + x.t; });
+  var b = us.map(function (r) { return { name: r.nombre, pts: tot[norm(r.usuario)] || 0, me: norm(r.usuario) === norm(u.usuario) }; });
   b.sort(function (x, y) { return y.pts - x.pts || String(x.name).localeCompare(String(y.name)); });
   var rank = 0, last = null;
   b.forEach(function (r, i) { if (r.pts !== last) { rank = i + 1; last = r.pts; } r.rank = rank; });
-  return b;
+  return { b: b, tot: tot };
 }
 function state(u, d, list) {
-  var qs = questions(u, d), mine = list.filter(function (r) { return norm(r.usuario) === norm(u.usuario) && String(r.dia) === String(d.dia); });
+  var qs = questions(u, d), me = norm(u.usuario), dia = String(d.dia);
+  var mine = list.filter(function (r) { return norm(r.usuario) === me && String(r.dia) === dia; });
   var done = {};
-  mine.forEach(function (r) { done[r.id] = { choice: +r.eleccion, ok: r.correcta === 'SI', pts: +r.puntos || 0 }; });
-  var s = score(list, u.usuario);
-  var b = board(u, list), me = b.filter(function (r) { return r.me; })[0];
+  mine.forEach(function (r) { done[r.id] = { choice: +r.eleccion, ok: r.correcta === 'SI' }; });
+  var c = cfg(), users = rows('Usuarios'), T = tickets(list, users, c), B = board(u, users, T);
+  var x = T.by[me + '|' + dia] || {}, mr = B.b.filter(function (r) { return r.me; })[0];
   return { day: +d.dia, group: d.grupo, name: u.nombre, questions: qs.map(pub), done: done,
-    today: s.byDay[d.dia] || 0, total: s.total, rank: me ? me.rank : null, of: b.length, board: b };
+    today: x.t || 0, bonusOk: !!x.bon, doble: !!x.dbl, quedan: Math.max(0, T.N - (T.first[dia] || []).length),
+    rules: { min: +c.minimo_correctas || 0, tmin: +c.boletos_minimo || 0, tall: +c.boletos_todas || 0, tbon: +c.boletos_bonus || 0, n: T.N, mult: +c.multiplicador_primeros || 1 },
+    total: B.tot[me] || 0, rank: mr ? mr.rank : null, of: B.b.length, board: B.b };
 }
 
 function handle(p) {
@@ -87,16 +112,15 @@ function handle(p) {
       var list = answers(), qs = questions(u, d), q = qs.filter(function (r) { return r.id === String(p.id); })[0];
       if (!q) fail('Pregunta no encontrada.');
       var prev = list.filter(function (r) { return norm(r.usuario) === norm(u.usuario) && r.id === q.id; })[0];
-      var ok, pts, choice = +p.choice;
-      if (prev) { ok = prev.correcta === 'SI'; pts = +prev.puntos || 0; choice = +prev.eleccion; }
+      var ok, choice = +p.choice;
+      if (prev) { ok = prev.correcta === 'SI'; choice = +prev.eleccion; }
       else {
-        var c = cfg(); ok = choice === 'ABCD'.indexOf(String(q.correcta).toUpperCase());
-        pts = ok ? +(norm(q.tipo) === 'bonus' ? c.puntos_bonus : c.puntos_correcta) || 0 : 0;
-        ss().getSheetByName('Respuestas').appendRow([new Date(), u.usuario, u.nombre, d.grupo, d.dia, q.id, choice, ok ? 'SI' : 'NO', pts]);
-        list.push({ usuario: u.usuario, dia: d.dia, id: q.id, eleccion: choice, correcta: ok ? 'SI' : 'NO', puntos: pts });
+        ok = choice === 'ABCD'.indexOf(String(q.correcta).toUpperCase());
+        ss().getSheetByName('Respuestas').appendRow([new Date(), u.usuario, u.nombre, d.grupo, d.dia, q.id, choice, ok ? 'SI' : 'NO']);
+        list.push({ usuario: u.usuario, grupo: d.grupo, dia: String(d.dia), id: q.id, eleccion: choice, correcta: ok ? 'SI' : 'NO' });
       }
       var st = state(u, d, list);
-      st.result = { id: q.id, ok: ok, choice: choice, correct: 'ABCD'.indexOf(String(q.correcta).toUpperCase()), e: q.explicacion, p: q.pagina, pts: pts, again: !!prev };
+      st.result = { id: q.id, ok: ok, choice: choice, correct: 'ABCD'.indexOf(String(q.correcta).toUpperCase()), e: q.explicacion, p: q.pagina, again: !!prev };
       return st;
     } finally { lock.releaseLock(); }
   }
