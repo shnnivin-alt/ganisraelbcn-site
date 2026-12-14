@@ -1,63 +1,102 @@
 {
-const H=document.documentElement,GROUP=H.dataset.group||'young',ROOT=H.dataset.root||'../',B=GROUP==='bogrim';
-const QUIZ=B?DAYS_B:DAYS,PFX=B?'b':'';
-const main=document.getElementById('main'),dots=document.getElementById('dots'),pill=document.getElementById('pill'),page=document.getElementById('page');
-const L='ganisrael-quiz-v1'+(B?'-b':'');
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const code=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36).toUpperCase().slice(-4).padStart(4,'X')};
-let saved={};try{saved=JSON.parse(localStorage.getItem(L)||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem(L,JSON.stringify(saved))}catch(e){}};
-const day=Math.min(7,Math.max(1,+H.dataset.day||1));let st=null;
-const STAR=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8Z" fill="${f?'#F2C418':'none'}" stroke="#E0A800" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-function nav(){dots.innerHTML=COLORS.map((c,i)=>{const d=i+1;return `<a class="dot" style="--dc:${c}" aria-label="Día ${d}" aria-current="${d===day}" href="${ROOT}${PFX}${d}/">${d}${saved[d]?'<span class="done"></span>':''}</a>`}).join('');
- pill.textContent=`Día ${day} · ${ORD[day-1]} mitzvá`;page.style.setProperty('--c',COLORS[day-1]);page.style.setProperty('--c2',`light-dark(color-mix(in srgb,${COLORS[day-1]} 12%,#fff),color-mix(in srgb,${COLORS[day-1]} 28%,#14202C))`)}
-function video(){const id=(VIDEO[GROUP]||{})[day];
+// Página de un día. Cada día tiene su propia dirección secreta (data-key); el servidor decide
+// qué día es, si está abierto (06:00–24:00, hora de Madrid), qué preguntas tocan y cuántos puntos hay.
+const H=document.documentElement,KEY=H.dataset.key,GROUP=H.dataset.group||'jovenes',DAY=+H.dataset.day||1,B=GROUP==='mayores';
+const main=document.getElementById('main'),pill=document.getElementById('pill'),page=document.getElementById('page');
+const LS='ganisrael-user-v2';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null;try{me=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+const saveMe=v=>{me=v;try{v?localStorage.setItem(LS,JSON.stringify(v)):localStorage.removeItem(LS)}catch(e){}};
+let S=null,cur=null;
+
+function theme(){const c=COLORS[DAY-1];pill.textContent=`Día ${DAY} · ${NAMES[DAY-1]}`;page.style.setProperty('--c',c);
+ page.style.setProperty('--c2',`light-dark(color-mix(in srgb,${c} 12%,#fff),color-mix(in srgb,${c} 28%,#14202C))`)}
+const top=()=>window.scrollTo({top:0});
+const wait=t=>{main.innerHTML=`<p class="lead wait"><span class="spin"></span>${t}</p>`};
+
+async function api(body){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,u:me.u,c:me.c,k:KEY})});
+ const j=await r.json();if(j.error){const e=new Error(j.error);e.server=true;throw e}return j}
+function oops(e,retry){
+ if(e.server&&/incorrecto/.test(e.message)){const u=me?.u;saveMe(null);return login(e.message,u)}
+ main.innerHTML=`<section class="cover"><p class="lead" style="margin-top:30px">${e.server?esc(e.message):'No hay conexión. Comprueba internet e inténtalo otra vez.'}</p>
+ ${e.server?'':'<button class="go" id="re">Intentar otra vez</button><br>'}<button class="ghost" id="out">Entrar con otro usuario</button></section>`;
+ const re=document.getElementById('re');if(re)re.onclick=retry;document.getElementById('out').onclick=()=>{saveMe(null);login()}}
+
+function head(){const k=ART_BY_DAY[DAY];return `${!B&&k&&ART[k]?`<div class="medal">${ART[k]}</div>`:''}<h1>${NAMES[DAY-1]}</h1>${SUBS[DAY]?`<p class="sub">${SUBS[DAY]}</p>`:''}`}
+
+function login(err,lastU){
+ main.innerHTML=`<section class="cover">${head()}
+ <form class="name" id="lf" autocomplete="on"><p class="lead" style="margin:0 0 8px">Entra con el usuario y el código que te dio tu madrij.</p>
+ <label for="u">Usuario</label><input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" value="${esc(lastU||me?.u||'')}">
+ <label for="c">Código</label><input id="c" name="password" type="password" autocomplete="current-password" inputmode="numeric" maxlength="20">
+ <p class="err" id="le" aria-live="polite">${esc(err||'')}</p><button class="go" type="submit">Entrar</button></form></section>`;
+ const f=document.getElementById('lf');f.onsubmit=async e=>{e.preventDefault();const u=f.u.value.trim(),c=f.c.value.trim();
+  if(!u||!c){document.getElementById('le').textContent='Escribe tu usuario y tu código.';return}
+  saveMe({u,c});open()};
+ (lastU||me?.u?f.c:f.u).focus({preventScroll:true})}
+
+async function open(){wait('Cargando…');
+ try{const s=await api({a:'open'});saveMe({...me,name:s.name});if(s.closed)return closed(s);S=s;cover()}catch(e){oops(e,open)}}
+
+function fecha(f){const d=new Date(f+'T12:00:00');return d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}
+function closed(s){
+ main.innerHTML=`<section class="cover">${head()}<p class="hi">¡Hola, ${esc(s.name)}!</p>
+ <p class="lead">${s.closed==='pronto'?`Este día se abre el <b>${fecha(s.fecha)}</b> a las 6:00 de la mañana. ¡Vuelve entonces!`:'Este día ya terminó. ¡Nos vemos en el código QR del próximo día!'}</p>
+ <button class="ghost" id="out">No soy ${esc(s.name)}</button></section>`;
+ document.getElementById('out').onclick=()=>{saveMe(null);login()};top()}
+
+function video(){const id=(VIDEO[GROUP]||{})[DAY];
  if(!id)return `<div class="vid soon-v${B?' tall':''}"><p class="bric">🎬 El vídeo del día llega pronto</p></div>`;
- return `<div class="vid${B?' tall':''}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1" title="Vídeo del día ${day}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`}
-function cover(){const D=QUIZ[day];st=null;const name=NAMES[day-1],sub=SUBS[day]||'';const s=saved[day];
- main.innerHTML=`<section class="cover">${!B&&D&&ART[D.slug]?`<div class="medal">${ART[D.slug]}</div>`:''}<h1>${name}</h1>${sub?`<p class="sub">${sub}</p>`:''}
+ return `<div class="vid${B?' tall':''}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1" title="Vídeo del día ${DAY}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`}
+const done=()=>S.questions.filter(q=>S.done[q.id]).length;
+const next=()=>S.questions.find(q=>!S.done[q.id]);
+const nMain=()=>S.questions.filter(q=>!q.bonus).length,hasBonus=()=>S.questions.some(q=>q.bonus);
+
+function cover(){const n=S.questions.length,d=done();
+ main.innerHTML=`<section class="cover">${head()}<p class="hi">¡Hola, ${esc(S.name)}!</p>
  ${video()}
- ${D?`<h2 class="bric qt">Preguntas del día</h2>
- <p class="lead">¿Leíste bien el capítulo? ${D.qs.length} preguntas sobre el capítulo y una pregunta bonus para quien miró bien la portada.</p>
- <form class="name" id="nf"><label for="nm">¿Cómo te llamas?</label><input id="nm" autocomplete="name" maxlength="40" placeholder="Nombre y apellido" value="${esc(saved.name||'')}"><p class="err" id="ne" aria-live="polite"></p></form>
- <div class="plan"><span class="tag">${D.qs.length} preguntas</span><span class="tag b">★ 1 bonus</span></div>
- ${s?`<p class="lead" style="margin-bottom:14px"><b>Tu resultado:</b> ${s.score} de ${D.qs.length}${s.bonus?' + ★ bonus':''}</p>`:''}
- <button class="go" id="start">${s?'Jugar otra vez':'¡Empezar!'}</button>`:`<p class="lead">Las preguntas del día aparecerán aquí pronto.</p>`}</section>`;
- if(!D)return;
- const go=()=>{const v=document.getElementById('nm').value.trim();if(v.length<2){document.getElementById('ne').textContent='Escribe tu nombre para poder enviar tus respuestas.';document.getElementById('nm').focus();return}saved.name=v;save();start()};
- document.getElementById('start').onclick=go;document.getElementById('nf').onsubmit=e=>{e.preventDefault();go()}}
-function start(){const D=QUIZ[day];const b=D.bonus[Math.floor(Math.random()*D.bonus.length)];st={list:[...D.qs,{...b,bonus:true}],i:0,ans:[]};ask()}
-function ask(){const D=QUIZ[day],q=st.list[st.i],n=D.qs.length;
- main.innerHTML=`<div class="bar">${st.list.map((x,i)=>`<i class="${i<=st.i?(x.bonus?'bo':'on'):''}"></i>`).join('')}</div>
- <div class="qhead"><span>${q.bonus?'Pregunta bonus':`Pregunta ${st.i+1} de ${n}`}</span><span>${NAMES[day-1]}</span></div>
+ <h2 class="bric qt">Preguntas del día</h2>
+ ${n?`<p class="lead">¿Leíste bien el capítulo? ${nMain()} preguntas sobre el capítulo${hasBonus()?' y una pregunta bonus para quien miró bien la portada':''}. Solo cuenta tu primera respuesta.</p>
+ <div class="plan"><span class="tag">${nMain()} preguntas</span>${hasBonus()?'<span class="tag b">★ 1 bonus</span>':''}<span class="tag">Hoy: ${S.today} puntos</span></div>
+ <button class="go" id="start">${d===0?'¡Empezar!':d<n?`Seguir (${d} de ${n})`:'Ver mis puntos'}</button>`
+ :`<p class="lead">Las preguntas del día aparecerán aquí pronto.</p>`}
+ <br><button class="ghost" id="out">No soy ${esc(S.name)}</button></section>`;
+ const st=document.getElementById('start');if(st)st.onclick=()=>next()?ask():result();
+ document.getElementById('out').onclick=()=>{saveMe(null);login()};top()}
+
+function ask(){const q=next();if(!q)return result();cur=q;const n=nMain(),i=S.questions.indexOf(q);
+ main.innerHTML=`<div class="bar">${S.questions.map((x,k)=>`<i class="${S.done[x.id]||k===i?(x.bonus?'bo':'on'):''}"></i>`).join('')}</div>
+ <div class="qhead"><span>${q.bonus?'Pregunta bonus':`Pregunta ${q.n} de ${n}`}</span><span>${NAMES[DAY-1]}</span></div>
  <section class="box${q.bonus?' bonus':''}">${q.bonus?`<span class="badge">★ Bonus · ¿Miraste bien la portada?</span>`:''}
- <h2 class="q">${q.q}</h2><div class="opts" role="group">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b><span>${o}</span></button>`).join('')}</div>
+ <h2 class="q">${esc(q.q)}</h2><div class="opts" role="group">${q.o.map((o,k)=>`<button class="opt" data-i="${k}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>
  <div class="fb" id="fb" aria-live="polite"></div></section><div class="next" id="nx"></div>`;
- main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
- main.querySelector('.opt').focus({preventScroll:true});window.scrollTo({top:0})}
-function pick(i){const q=st.list[st.i],ok=i===q.a;st.ans.push(ok);
- main.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.i;b.disabled=true;if(k===q.a)b.classList.add('ok');else if(k===i)b.classList.add('bad')});
- const fb=document.getElementById('fb');fb.innerHTML=`<h3 class="bric" style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?(q.bonus?'¡Estrella bonus!':'¡Correcto!'):'¡Casi!'}</h3><p>${q.e}</p>${q.p?`<span class="pg">Lo encontrarás en la página ${q.p}</span>`:''}`;fb.classList.add('show');
- const last=st.i===st.list.length-1;const nx=document.getElementById('nx');nx.innerHTML=`<button class="go" id="nb">${last?'Ver resultado':'Siguiente'}</button>`;
- const nb=document.getElementById('nb');nb.onclick=()=>{if(last)result();else{st.i++;ask()}};nb.focus({preventScroll:true});fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
-async function send(row,el){if(!SUBMIT_URL){el.textContent='';return}
- el.textContent='Enviando tus respuestas…';
- try{await fetch(SUBMIT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)});el.textContent='✓ Tus respuestas llegaron al madrij.'}
- catch(e){el.textContent='No se pudo enviar. Comprueba la conexión y pulsa «Jugar otra vez».'}}
-function result(){const D=QUIZ[day],n=D.qs.length;const score=st.ans.slice(0,n).filter(Boolean).length,bonus=st.ans[n];
- const prev=saved[day];saved[day]={score:Math.max(score,prev?.score||0),bonus:bonus||!!prev?.bonus};save();nav();
- const msg=score===n?'¡Perfecto! Leíste el capítulo de verdad.':score>=n-1?'¡Muy bien! Casi todo.':score>=n/2?'¡Buen intento! Repasa las páginas y vuelve a probar.':'Abre el cuaderno, repasa y vuelve a intentarlo.';
- const cd=code(saved.name+'|'+GROUP+day+'|'+st.ans.map(Number).join(''));
- main.innerHTML=`<section class="res"><div class="qhead" style="justify-content:center"><span>${NAMES[day-1]} · Resultado</span></div>
- <p class="score">${score}<span style="font-size:.4em;color:var(--soft)"> / ${n}</span></p>
- <div class="stars">${st.ans.slice(0,n).map(a=>STAR(a)).join('')}</div>
- <p class="sub bric" style="font-size:21px;font-weight:600;margin:6px 0 2px">${msg}</p>
- <p class="lead">${bonus?'Y además ganaste la <b>estrella bonus</b> de la portada ★':'La pregunta bonus se te escapó esta vez.'}</p>
- <p class="lead sent" id="sent" aria-live="polite"></p>
- <div class="list">${st.list.map((q,i)=>`<div><span class="m" style="background:${st.ans[i]?'var(--ok)':'var(--bad)'}">${st.ans[i]?'✓':'✗'}</span><span>${q.bonus?'<b>Bonus:</b> ':''}${q.q}<br><b>${q.o[q.a]}</b></span></div>`).join('')}</div>
- <p class="code">Código de control: <b>${cd}</b></p>
- <button class="go" id="again">Jugar otra vez</button><br><button class="ghost" id="back">Volver al vídeo</button></section>`;
- document.getElementById('again').onclick=start;document.getElementById('back').onclick=cover;window.scrollTo({top:0});
- send({group:B?'mayores':'jóvenes',day,name:saved.name,score,of:n,bonus:!!bonus,answers:st.ans.map(a=>a?1:0).join(''),code:cd},document.getElementById('sent'))}
-nav();cover();
+ main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));top()}
+
+async function pick(i){const q=cur,btns=[...main.querySelectorAll('.opt')];btns.forEach(b=>b.disabled=true);btns[i].classList.add('sel');
+ const fb=document.getElementById('fb');fb.innerHTML='<p><span class="spin"></span>Comprobando…</p>';fb.classList.add('show');
+ let s;try{s=await api({a:'answer',id:q.id,choice:i})}catch(e){
+  if(e.server)return oops(e,open);
+  fb.innerHTML='<p>No hay conexión. Toca otra vez tu respuesta.</p>';btns.forEach(b=>{b.disabled=false;b.classList.remove('sel')});return}
+ if(s.closed)return closed(s);S=s;const r=s.result;
+ btns.forEach((b,k)=>{b.classList.remove('sel');if(k===r.correct)b.classList.add('ok');else if(k===r.choice)b.classList.add('bad')});
+ fb.innerHTML=`<h3 class="bric" style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?(q.bonus?'¡Estrella bonus!':'¡Correcto!'):'¡Casi!'}${r.pts?` <span class="plus">+${r.pts}</span>`:''}</h3>
+ ${r.again?'<p><b>Ya habías contestado esta pregunta.</b></p>':''}<p>${esc(r.e)}</p>${r.p?`<span class="pg">Lo encontrarás en la página ${esc(r.p)}</span>`:''}`;
+ const last=!next();document.getElementById('nx').innerHTML=`<button class="go" id="nb">${last?'Ver mis puntos':'Siguiente'}</button>`;
+ const nb=document.getElementById('nb');nb.onclick=()=>last?result():ask();fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+function result(){const ok=S.questions.filter(q=>S.done[q.id]?.ok).length,n=S.questions.length;
+ const rows=S.board.map(r=>`<tr class="${r.me?'me':''}"><td>${r.rank}</td><td>${esc(r.name)}${r.me?' (tú)':''}</td><td>${r.pts}</td></tr>`).join('');
+ main.innerHTML=`<section class="res"><div class="qhead" style="justify-content:center"><span>${NAMES[DAY-1]} · Tus puntos</span></div>
+ <p class="lbl">Hoy ganaste</p><p class="score">${S.today}<span class="u"> puntos</span></p>
+ <p class="lead">Contestaste bien <b>${ok} de ${n}</b> preguntas.</p>
+ <div class="list">${S.questions.map(q=>{const d=S.done[q.id];return `<div><span class="m" style="background:${d?(d.ok?'var(--ok)':'var(--bad)'):'var(--line)'}">${d?(d.ok?'✓':'✗'):'·'}</span><span>${q.bonus?'<b>Bonus:</b> ':''}${esc(q.q)}${d?.pts?` <b class="plus">+${d.pts}</b>`:''}</span></div>`}).join('')}</div>
+ <div class="stats"><div><small>Total del campamento</small><b>${S.total}</b><small>puntos</small></div>
+ <div><small>Tu puesto</small><b>${S.rank?S.rank+'º':'–'}</b><small>${S.rank?`de ${S.of}`:'usuario de prueba'}</small></div></div>
+ ${rows?`<h2 class="bric qt">Tabla del grupo</h2><table class="board"><thead><tr><th>#</th><th>Nombre</th><th>Puntos</th></tr></thead><tbody>${rows}</tbody></table>`:''}
+ ${next()?'<button class="go" id="more">Seguir contestando</button><br>':''}<button class="ghost" id="back">Volver al vídeo</button></section>`;
+ const m=document.getElementById('more');if(m)m.onclick=ask;document.getElementById('back').onclick=cover;top();
+ const mine=main.querySelector('tr.me');if(mine&&S.board.length>12)mine.scrollIntoView({block:'center'})}
+
+theme();if(!KEY){main.innerHTML='<p class="lead">Escanea el código QR de tu cuaderno.</p>'}else if(me?.u&&me?.c)open();else login();
 }
