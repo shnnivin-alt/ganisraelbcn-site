@@ -39,13 +39,28 @@ function dayFor(p, u) {
   }
   return { d: d };
 }
-function questions(u, d) {
+// Cada niño recibe del banco del día su propia selección (Config preguntas_dia / bonus_dia), en su propio orden
+// y con las opciones mezcladas. La mezcla depende de usuario + día, así que no cambia al recargar.
+// ¡No cambiar el banco de un día mientras está abierto!
+function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+function rng(seed) { return function () { seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function counts(c, nm, nb) {
+  var m = +c.preguntas_dia || nm, b = c.bonus_dia === '' || c.bonus_dia === undefined ? nb : +c.bonus_dia;
+  return { m: Math.min(m, nm), b: Math.min(b, nb) };
+}
+function questions(u, d, c) {
   var q = rows('Preguntas').filter(function (r) { return norm(r.grupo) === norm(d.grupo) && String(r.dia) === String(d.dia); });
   var isB = function (r) { return norm(r.tipo) === 'bonus'; };
-  return q.filter(function (r) { return !isB(r); }).concat(q.filter(isB));
+  var main = q.filter(function (r) { return !isB(r); }), bon = q.filter(isB), n = counts(c, main.length, bon.length);
+  var r = rng(hash(norm(u.usuario) + '|' + d.grupo + '|' + d.dia));
+  return shuffle(main, r).slice(0, n.m).concat(shuffle(bon, r).slice(0, n.b)).map(function (x) {
+    var opts = [x.a, x.b, x.c, x.d], idx = [0, 1, 2, 3].filter(function (i) { return opts[i] !== ''; });
+    x.perm = shuffle(idx, r); x.right = 'ABCD'.indexOf(String(x.correcta).toUpperCase()); x.opts = opts; return x;
+  });
 }
 function pub(r, i) {
-  return { n: i + 1, id: r.id, bonus: norm(r.tipo) === 'bonus', q: r.pregunta, o: [r.a, r.b, r.c, r.d].filter(function (x) { return x !== ''; }) };
+  return { n: i + 1, id: r.id, bonus: norm(r.tipo) === 'bonus', q: r.pregunta, o: r.perm.map(function (k) { return r.opts[k]; }) };
 }
 function answers() { return rows('Respuestas'); }
 
@@ -58,6 +73,7 @@ function tickets(list, users, c) {
     var k = norm(r.grupo) + '|' + r.dia; meta[k] = meta[k] || { main: {}, bonus: {}, nm: 0, nb: 0 };
     if (norm(r.tipo) === 'bonus') { meta[k].bonus[r.id] = 1; meta[k].nb++; } else { meta[k].main[r.id] = 1; meta[k].nm++; }
   });
+  Object.keys(meta).forEach(function (k) { var n = counts(c, meta[k].nm, meta[k].nb); meta[k].nm = n.m; meta[k].nb = n.b; });
   var test = {}; users.forEach(function (r) { if (norm(r.prueba) === 'si') test[norm(r.usuario)] = 1; });
   var ud = {}, first = {};
   list.forEach(function (r) {
@@ -88,11 +104,11 @@ function board(u, users, T) {
   return { b: b, tot: tot };
 }
 function state(u, d, list) {
-  var qs = questions(u, d), me = norm(u.usuario), dia = String(d.dia);
+  var c = cfg(), qs = questions(u, d, c), me = norm(u.usuario), dia = String(d.dia);
   var mine = list.filter(function (r) { return norm(r.usuario) === me && String(r.dia) === dia; });
   var done = {};
-  mine.forEach(function (r) { done[r.id] = { choice: +r.eleccion, ok: r.correcta === 'SI' }; });
-  var c = cfg(), users = rows('Usuarios'), T = tickets(list, users, c), B = board(u, users, T);
+  mine.forEach(function (r) { done[r.id] = { ok: r.correcta === 'SI' }; });
+  var users = rows('Usuarios'), T = tickets(list, users, c), B = board(u, users, T);
   var x = T.by[me + '|' + dia] || {}, mr = B.b.filter(function (r) { return r.me; })[0];
   return { day: +d.dia, group: d.grupo, name: u.nombre, questions: qs.map(pub), done: done,
     today: x.t || 0, bonusOk: !!x.bon, doble: !!x.dbl, quedan: Math.max(0, T.N - (T.first[dia] || []).length),
@@ -109,18 +125,19 @@ function handle(p) {
   if (p.a === 'answer') {
     var lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
-      var list = answers(), qs = questions(u, d), q = qs.filter(function (r) { return r.id === String(p.id); })[0];
+      var list = answers(), qs = questions(u, d, cfg()), q = qs.filter(function (r) { return r.id === String(p.id); })[0];
       if (!q) fail('Pregunta no encontrada.');
       var prev = list.filter(function (r) { return norm(r.usuario) === norm(u.usuario) && r.id === q.id; })[0];
-      var ok, choice = +p.choice;
-      if (prev) { ok = prev.correcta === 'SI'; choice = +prev.eleccion; }
+      var ok, orig = q.perm[+p.choice];
+      if (orig === undefined) fail('Respuesta no válida.');
+      if (prev) { ok = prev.correcta === 'SI'; orig = 'ABCD'.indexOf(String(prev.eleccion)); }
       else {
-        ok = choice === 'ABCD'.indexOf(String(q.correcta).toUpperCase());
-        ss().getSheetByName('Respuestas').appendRow([new Date(), u.usuario, u.nombre, d.grupo, d.dia, q.id, choice, ok ? 'SI' : 'NO']);
-        list.push({ usuario: u.usuario, grupo: d.grupo, dia: String(d.dia), id: q.id, eleccion: choice, correcta: ok ? 'SI' : 'NO' });
+        ok = orig === q.right;
+        ss().getSheetByName('Respuestas').appendRow([new Date(), u.usuario, u.nombre, d.grupo, d.dia, q.id, 'ABCD'[orig], ok ? 'SI' : 'NO']);
+        list.push({ usuario: u.usuario, grupo: d.grupo, dia: String(d.dia), id: q.id, eleccion: 'ABCD'[orig], correcta: ok ? 'SI' : 'NO' });
       }
       var st = state(u, d, list);
-      st.result = { id: q.id, ok: ok, choice: choice, correct: 'ABCD'.indexOf(String(q.correcta).toUpperCase()), e: q.explicacion, p: q.pagina, again: !!prev };
+      st.result = { id: q.id, ok: ok, choice: q.perm.indexOf(orig), correct: q.perm.indexOf(q.right), e: q.explicacion, p: q.pagina, again: !!prev };
       return st;
     } finally { lock.releaseLock(); }
   }
