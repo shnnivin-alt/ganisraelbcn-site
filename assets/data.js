@@ -30,4 +30,4 @@ const VIDEO={
  young:{1:'',2:'',3:'',4:'',5:'',6:'',7:''},
  bogrim:{1:'',2:'',3:'',4:'',5:'',6:'',7:''}};
 /* Dirección del Google Apps Script que guarda las respuestas en la hoja. Vacío = no se envía. */
-const SUBMIT_URL='';
+const SUBMIT_URL='https://script.google.com/macros/s/AKfycbxjgnD2MGtayR-ZBR-F5UR9QKJIgn7mv3Weqm7gx6KHxa1mgDHoPIgu2Z55Z1uVrmrp/exec';
