@@ -12,4 +12,4 @@ const VIDEO={
  jovenes:{1:'',2:'',3:'',4:'',5:'',6:'',7:''},
  mayores:{1:'',2:'',3:'',4:'',5:'',6:'',7:''}};
 /* Servidor (Google Apps Script) */
-const API='https://script.google.com/macros/s/AKfycbzIwSnj3cZ4znq74z8VnPIS5QWfgbX3iHKhTBBWTsZ4Rm7nJYTXrxBIIE7Gh6neprpc/exec';
+const API='https://script.google.com/macros/s/AKfycbxl92fMzhhGbTuIc0wkMwg2OuSNlc5W0nJCRQyV7eWaBsT7FeDISiRKrBn6N65sry_R/exec';
