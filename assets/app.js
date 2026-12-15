@@ -61,7 +61,7 @@ function rulesHtml(){const R=S.rules,n=nMain(),need=Math.min(R.min,n),nb=S.quest
  <p class="rt">📘 Lectura obligatoria: <b>Fuente, Esencia y Leyes</b></p>
  <p>${n} preguntas sobre estas tres secciones.</p>
  <ul><li>${rng(0,need-1)} correctas: ningún boleto</li>${need<n?`<li>${rng(need,n-1)} correctas: ${bol(R.tmin)}</li>`:''}<li>${n} correctas: ${bol(R.tall)}</li></ul>
- ${nb&&R.tbon?`<p class="rt">⭐ Bonus: <b>Historia con mensaje y Viaje en el tiempo</b></p><p>No son obligatorias, ¡pero vale la pena leerlas! ${nb} ${nb===1?'pregunta adicional':'preguntas adicionales'}. Si respondes bien ${nb===2?'a ambas':nb===1?'':'a todas'}: ${bol(R.tbon)} extra.</p>`:''}
+ ${nb&&R.tbon?`<p class="rt">⭐ Bonus: <b>${B?'Viaje en el tiempo':'Historia con mensaje y Viaje en el tiempo'}</b></p><p>${B?'No es obligatoria, ¡pero vale la pena leerla!':'No son obligatorias, ¡pero vale la pena leerlas!'} ${nb} ${nb===1?'pregunta adicional':'preguntas adicionales'}. Si respondes bien ${nb===2?'a ambas':nb===1?'':'a todas'}: ${bol(R.tbon)} extra.</p>`:''}
  ${R.n&&R.mult>1?`<p class="hot">⚡ <b>Los ${R.n} primeros: ¡doble recompensa!</b><br>Los primeros ${R.n} de todo el campamento que respondan bien las ${n} preguntas obligatorias reciben el doble de todos los boletos de ese día.<br>${S.quedan?`Hoy quedan <b>${S.quedan}</b> plazas.`:'Hoy ya se llenaron las plazas.'}</p>`:''}
  ${S.abierta&&S.abierta.t?`<p class="rt">✍️ Pregunta abierta: <b>${esc(S.abierta.q)}</b></p><p>Las ${S.abierta.n} respuestas más completas y significativas del grupo de ${G} reciben ${bol(S.abierta.t)} extra.</p>`:''}
  <p class="fine">Solo cuenta tu primera respuesta a cada pregunta: ¡piénsalo bien antes de tocar una opción! Cada uno recibe sus propias preguntas.</p></div>`}
