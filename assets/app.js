@@ -61,6 +61,7 @@ function rulesHtml(){const R=S.rules,n=nMain(),need=Math.min(R.min,n);
  <p>${n} preguntas sobre estas tres partes.<br><b>${need} bien</b> = ${bol(R.tmin)} · <b>las ${n} bien</b> = ${bol(R.tall)}</p>
  ${hasBonus()&&R.tbon?`<p class="rt">★ Bonus: <b>Viaje en el tiempo · Historia</b></p><p>Preguntas extra sobre estas partes.<br><b>Todas bien</b> = +${bol(R.tbon)}</p>`:''}
  ${R.n&&R.mult>1?`<p class="hot">⚡ Los <b>${R.n} primeros</b> del campamento con las ${n} obligatorias bien reciben <b>el doble</b> de boletos ese día.<br>${S.quedan?`Hoy quedan <b>${S.quedan}</b> plazas.`:'Hoy ya se llenaron las plazas.'}</p>`:''}
+ ${S.abierta&&S.abierta.t?`<p class="rt">✍️ Pregunta abierta</p><p>Cuenta qué te llevas del capítulo. Las <b>${S.abierta.n} mejores respuestas</b> de cada grupo = +${bol(S.abierta.t)}</p>`:''}
  <p class="fine">Solo cuenta tu primera respuesta. Cada uno recibe sus propias preguntas.</p></div>`}
 
 function cover(){const n=S.questions.length,d=done();
@@ -94,7 +95,20 @@ async function pick(i){const q=cur,btns=[...main.querySelectorAll('.opt')];btns.
  fb.innerHTML=`<h3 class="bric" style="color:${r.ok?'var(--ok)':'var(--bad)'}">${r.ok?(q.bonus?'¡Bonus correcto!':'¡Correcto!'):'¡Casi!'}</h3>
  ${r.again?'<p><b>Ya habías contestado esta pregunta.</b></p>':''}<p>${esc(r.e)}</p>${r.p?`<span class="pg">Lo encontrarás en la página ${esc(r.p)}</span>`:''}`;
  const last=!next();document.getElementById('nx').innerHTML=`<button class="go" id="nb">${last?'Ver mis boletos':'Siguiente'}</button>`;
- const nb=document.getElementById('nb');nb.onclick=()=>last?result():ask();fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ const nb=document.getElementById('nb');nb.onclick=()=>last?(S.abierta&&!S.abierta.text?openQ():result()):ask();fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+function openQ(){const A=S.abierta;
+ main.innerHTML=`<section class="box"><span class="badge">✍️ Pregunta abierta</span><h2 class="q">${esc(A.q)}</h2>
+ <p class="lead" style="margin:0 0 12px;text-align:start">Escribe con tus palabras. Las ${A.n} mejores respuestas de cada grupo ganan +${bol(A.t)} ${TK}. Solo puedes enviarla una vez.</p>
+ <textarea id="ta" class="ta" maxlength="2000" rows="6" placeholder="Hoy aprendí que…"></textarea>
+ <p class="err" id="te" aria-live="polite"></p><div class="next"><button class="go" id="send">Enviar</button></div></section>
+ <p style="text-align:center"><button class="ghost" id="skip">Ahora no</button></p>`;
+ const ta=document.getElementById('ta'),te=document.getElementById('te'),bt=document.getElementById('send');
+ document.getElementById('skip').onclick=result;
+ bt.onclick=async()=>{const t=ta.value.trim();if(t.length<10){te.textContent='Escribe un poco más, por favor.';ta.focus();return}
+  bt.disabled=true;te.innerHTML='<span class="spin"></span>Enviando…';
+  try{S=await api({a:'text',text:t});result()}catch(e){bt.disabled=false;te.textContent=e.server?e.message:'No hay conexión. Inténtalo otra vez.'}};
+ top();ta.focus({preventScroll:true})}
 
 function result(){const R=S.rules,main_=S.questions.filter(q=>!q.bonus),bon=S.questions.filter(q=>q.bonus);
  const ok=main_.filter(q=>S.done[q.id]?.ok).length,n=main_.length,need=Math.min(R.min,n),base=ok===n?R.tall:ok>=need?R.tmin:0;
@@ -106,11 +120,12 @@ function result(){const R=S.rules,main_=S.questions.filter(q=>!q.bonus),bon=S.qu
  ${bon.length&&R.tbon?`<p>Bonus: ${S.bonusOk?`todas bien → +${bol(R.tbon)}`:'no todas bien esta vez'}</p>`:''}
  ${S.doble?`<p class="hot">⚡ ¡Estás entre los ${R.n} primeros del campamento! Tus boletos de hoy valen <b>el doble</b>.</p>`:''}</div>
  <div class="list">${S.questions.map(li).join('')}</div>
+ ${S.abierta?(S.abierta.text?`<div class="open"><small>Tu respuesta abierta</small><p>${esc(S.abierta.text)}</p>${S.abierta.premio?`<p class="hot">⭐ ¡Tu respuesta fue elegida! +${bol(S.abierta.t)}</p>`:''}</div>`:`<button class="go" id="oq">✍️ Responder la pregunta abierta</button><br><br>`):''}
  <div class="stats"><div><small>Boletos del campamento</small><b>${S.total}</b><small>en total</small></div>
  <div><small>Tu puesto</small><b>${S.rank?S.rank+'º':'–'}</b><small>${S.rank?`de ${S.of}`:'usuario de prueba'}</small></div></div>
  ${rows?`<h2 class="bric qt">Tabla del grupo</h2><table class="board"><thead><tr><th>#</th><th>Nombre</th><th>${TK}</th></tr></thead><tbody>${rows}</tbody></table>`:''}
  ${next()?'<button class="go" id="more">Seguir contestando</button><br>':''}<button class="ghost" id="back">Volver al vídeo</button></section>`;
- const m=document.getElementById('more');if(m)m.onclick=ask;document.getElementById('back').onclick=cover;top();
+ const m=document.getElementById('more');if(m)m.onclick=ask;const oq=document.getElementById('oq');if(oq)oq.onclick=openQ;document.getElementById('back').onclick=cover;top();
  const mine=main.querySelector('tr.me');if(mine&&S.board.length>12)mine.scrollIntoView({block:'center'})}
 
 theme();if(!KEY){main.innerHTML='<p class="lead">Escanea el código QR de tu cuaderno.</p>'}else if(me?.u&&me?.c)open();else login();

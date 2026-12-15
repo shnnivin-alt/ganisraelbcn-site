@@ -67,7 +67,7 @@ function answers() { return rows('Respuestas'); }
 // Boletos (Config): minimo_correctas bien -> boletos_minimo; todas bien -> boletos_todas;
 // todas las bonus bien -> + boletos_bonus; los primeros_doble del campamento (ambos grupos, por día)
 // con todas las de obligatorias bien -> x multiplicador_primeros. Orden = orden de filas en Respuestas.
-function tickets(list, users, c) {
+function tickets(list, users, c, open) {
   var meta = {};
   rows('Preguntas').forEach(function (r) {
     var k = norm(r.grupo) + '|' + r.dia; meta[k] = meta[k] || { main: {}, bonus: {}, nm: 0, nb: 0 };
@@ -92,6 +92,13 @@ function tickets(list, users, c) {
     var pos = (first[x.dia] || []).indexOf(x.u), dbl = pos >= 0 && pos < N; if (dbl) t *= mult;
     x.t = t; x.bon = bon; x.dbl = dbl; by[k] = x;
   });
+  // Pregunta abierta: premio = SI en la hoja Abiertas -> + boletos_abierta (no se multiplica)
+  var ab = +c.boletos_abierta || 0;
+  (open || []).forEach(function (r) {
+    if (norm(r.premio) !== 'si') return;
+    var k = norm(r.usuario) + '|' + r.dia, x = by[k] = by[k] || { u: norm(r.usuario), dia: String(r.dia), t: 0 };
+    if (!x.ab) { x.ab = true; x.t += ab; }
+  });
   return { by: by, first: first, N: N };
 }
 function board(u, users, T) {
@@ -108,11 +115,13 @@ function state(u, d, list) {
   var mine = list.filter(function (r) { return norm(r.usuario) === me && String(r.dia) === dia; });
   var done = {};
   mine.forEach(function (r) { done[r.id] = { ok: r.correcta === 'SI' }; });
-  var users = rows('Usuarios'), T = tickets(list, users, c), B = board(u, users, T);
+  var open = rows('Abiertas'), users = rows('Usuarios'), T = tickets(list, users, c, open), B = board(u, users, T);
+  var myOpen = open.filter(function (r) { return norm(r.usuario) === me && String(r.dia) === dia; })[0];
   var x = T.by[me + '|' + dia] || {}, mr = B.b.filter(function (r) { return r.me; })[0];
   return { day: +d.dia, group: d.grupo, name: u.nombre, questions: qs.map(pub), done: done,
     today: x.t || 0, bonusOk: !!x.bon, doble: !!x.dbl, quedan: Math.max(0, T.N - (T.first[dia] || []).length),
     rules: { min: +c.minimo_correctas || 0, tmin: +c.boletos_minimo || 0, tall: +c.boletos_todas || 0, tbon: +c.boletos_bonus || 0, n: T.N, mult: +c.multiplicador_primeros || 1 },
+    abierta: c.pregunta_abierta ? { q: c.pregunta_abierta, text: myOpen ? myOpen.respuesta : '', premio: !!(myOpen && norm(myOpen.premio) === 'si'), t: +c.boletos_abierta || 0, n: +c.premiados_abierta || 10 } : null,
     total: B.tot[me] || 0, rank: mr ? mr.rank : null, of: B.b.length, board: B.b };
 }
 
@@ -122,6 +131,17 @@ function handle(p) {
   var t = dayFor(p, u), d = t.d;
   if (t.closed) return { closed: t.closed, day: +d.dia, group: d.grupo, fecha: d.fecha, name: u.nombre };
   if (p.a === 'open') return state(u, d, answers());
+  if (p.a === 'text') {
+    var txt = String(p.text || '').trim().slice(0, 2000);
+    if (txt.length < 10) fail('Escribe un poco más, por favor.');
+    if (/^[=+\-@]/.test(txt)) txt = "'" + txt;
+    var lk = LockService.getScriptLock(); lk.waitLock(20000);
+    try {
+      var had = rows('Abiertas').some(function (r) { return norm(r.usuario) === norm(u.usuario) && String(r.dia) === String(d.dia); });
+      if (!had) ss().getSheetByName('Abiertas').appendRow([new Date(), u.usuario, u.nombre, d.grupo, d.dia, txt, '']);
+    } finally { lk.releaseLock(); }
+    return state(u, d, answers());
+  }
   if (p.a === 'answer') {
     var lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {

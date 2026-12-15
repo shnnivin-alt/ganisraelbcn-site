@@ -123,3 +123,9 @@ a.dot{text-decoration:none}
 .rules h3{margin:0 0 8px;font-size:19px;color:var(--c)}
 .rules .rt{margin-top:10px;font-size:15px;color:var(--c)}
 .rules .fine{font-size:13px;color:var(--soft);margin-top:10px}
+.ta{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.ta:focus{outline:3px solid var(--sun);border-color:var(--c)}
+.open{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 22px;text-align:start}
+.open small{color:var(--soft);font-weight:600}
+.open p{margin:6px 0 0;white-space:pre-wrap}
+.box .err{color:var(--bad);font-size:14px;min-height:1.2em;margin:6px 0 0}
