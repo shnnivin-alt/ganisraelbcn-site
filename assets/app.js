@@ -55,13 +55,15 @@ const nMain=()=>S.questions.filter(q=>!q.bonus).length,hasBonus=()=>S.questions.
 
 const TK='🎟️';
 const bol=n=>`${n} ${n===1?'boleto':'boletos'}`;
-function rulesHtml(){const R=S.rules,n=nMain(),need=Math.min(R.min,n);
- return `<div class="rules"><h3 class="bric">Así ganas boletos ${TK}</h3>
- <p class="rt">Obligatorio: <b>Fuente · Esencia · Leyes</b></p>
- <p>${n} preguntas sobre estas tres partes.<br><b>${need} bien</b> = ${bol(R.tmin)} · <b>las ${n} bien</b> = ${bol(R.tall)}</p>
- ${hasBonus()&&R.tbon?`<p class="rt">★ Bonus: <b>Viaje en el tiempo · Historia</b></p><p>Preguntas extra sobre estas partes.<br><b>Todas bien</b> = +${bol(R.tbon)}</p>`:''}
- ${R.n&&R.mult>1?`<p class="hot">⚡ Los <b>${R.n} primeros</b> del campamento con las ${n} obligatorias bien reciben <b>el doble</b> de boletos ese día.<br>${S.quedan?`Hoy quedan <b>${S.quedan}</b> plazas.`:'Hoy ya se llenaron las plazas.'}</p>`:''}
- ${S.abierta&&S.abierta.t?`<p class="rt">✍️ Pregunta abierta</p><p>Cuenta qué te llevas del capítulo. Las <b>${S.abierta.n} mejores respuestas</b> de cada grupo = +${bol(S.abierta.t)}</p>`:''}
+function rulesHtml(){const R=S.rules,n=nMain(),need=Math.min(R.min,n),nb=S.questions.filter(q=>q.bonus).length,G=B?'mayores':'jóvenes';
+ const rng=(a,b)=>a===b?`${a}`:`${a}–${b}`;
+ return `<div class="rules"><h3 class="bric">¿Cómo se ganan boletos? ${TK}</h3>
+ <p class="rt">📘 Lectura obligatoria: <b>Fuente, Esencia y Leyes</b></p>
+ <p>${n} preguntas sobre estas tres secciones.</p>
+ <ul><li>${rng(0,need-1)} correctas: ningún boleto</li>${need<n?`<li>${rng(need,n-1)} correctas: ${bol(R.tmin)}</li>`:''}<li>${n} correctas: ${bol(R.tall)}</li></ul>
+ ${nb&&R.tbon?`<p class="rt">⭐ Bonus: <b>Historia con mensaje y Viaje en el tiempo</b></p><p>No son obligatorias, ¡pero vale la pena leerlas! ${nb} ${nb===1?'pregunta adicional':'preguntas adicionales'}. Si respondes bien ${nb===2?'a ambas':nb===1?'':'a todas'}: ${bol(R.tbon)} extra.</p>`:''}
+ ${R.n&&R.mult>1?`<p class="hot">⚡ <b>Los ${R.n} primeros: ¡doble recompensa!</b><br>Los primeros ${R.n} de todo el campamento que respondan bien las ${n} preguntas obligatorias reciben el doble de todos los boletos de ese día.<br>${S.quedan?`Hoy quedan <b>${S.quedan}</b> plazas.`:'Hoy ya se llenaron las plazas.'}</p>`:''}
+ ${S.abierta&&S.abierta.t?`<p class="rt">✍️ Pregunta abierta: <b>${esc(S.abierta.q)}</b></p><p>Las ${S.abierta.n} respuestas más completas y significativas del grupo de ${G} reciben ${bol(S.abierta.t)} extra.</p>`:''}
  <p class="fine">Solo cuenta tu primera respuesta. Cada uno recibe sus propias preguntas.</p></div>`}
 
 function cover(){const n=S.questions.length,d=done();
@@ -99,7 +101,7 @@ async function pick(i){const q=cur,btns=[...main.querySelectorAll('.opt')];btns.
 
 function openQ(){const A=S.abierta;
  main.innerHTML=`<section class="box"><span class="badge">✍️ Pregunta abierta</span><h2 class="q">${esc(A.q)}</h2>
- <p class="lead" style="margin:0 0 12px;text-align:start">Escribe con tus palabras. Las ${A.n} mejores respuestas de cada grupo ganan +${bol(A.t)} ${TK}. Solo puedes enviarla una vez.</p>
+ <p class="lead" style="margin:0 0 12px;text-align:start">Comparte con tus propias palabras qué has aprendido del capítulo de hoy y qué enseñanza te llevas para tu vida. Las ${A.n} respuestas más completas y significativas del grupo ganan ${bol(A.t)} extra ${TK}. Solo puedes enviarla una vez.</p>
  <textarea id="ta" class="ta" maxlength="2000" rows="6" placeholder="Hoy aprendí que…"></textarea>
  <p class="err" id="te" aria-live="polite"></p><div class="next"><button class="go" id="send">Enviar</button></div></section>
  <p style="text-align:center"><button class="ghost" id="skip">Ahora no</button></p>`;

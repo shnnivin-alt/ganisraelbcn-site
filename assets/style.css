@@ -129,3 +129,4 @@ a.dot{text-decoration:none}
 .open small{color:var(--soft);font-weight:600}
 .open p{margin:6px 0 0;white-space:pre-wrap}
 .box .err{color:var(--bad);font-size:14px;min-height:1.2em;margin:6px 0 0}
+.rules ul{margin:4px auto;padding:0;list-style:none}.rules li{margin:2px 0}
