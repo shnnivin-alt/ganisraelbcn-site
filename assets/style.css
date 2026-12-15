@@ -120,3 +120,6 @@ a.dot{text-decoration:none}
 .hot{background:var(--sun);color:#1B2633;border-radius:12px;padding:8px 10px;margin-top:8px!important}
 .why{max-width:30em;margin:0 auto;font-size:15px}
 .why p{margin:4px 0}
+.rules h3{margin:0 0 8px;font-size:19px;color:var(--c)}
+.rules .rt{margin-top:10px;font-size:15px;color:var(--c)}
+.rules .fine{font-size:13px;color:var(--soft);margin-top:10px}

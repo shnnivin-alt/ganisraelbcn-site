@@ -56,15 +56,18 @@ const nMain=()=>S.questions.filter(q=>!q.bonus).length,hasBonus=()=>S.questions.
 const TK='🎟️';
 const bol=n=>`${n} ${n===1?'boleto':'boletos'}`;
 function rulesHtml(){const R=S.rules,n=nMain(),need=Math.min(R.min,n);
- return `<div class="rules"><p><b>${need} de ${n} bien</b> = ${bol(R.tmin)} ${TK}</p><p><b>${n} de ${n} bien</b> = ${bol(R.tall)} ${TK}${TK}</p>
- ${hasBonus()&&R.tbon?`<p><b>★ Bonus todas bien</b> = +${bol(R.tbon)}</p>`:''}
- ${R.n&&R.mult>1?`<p class="hot">⚡ Los <b>${R.n} primeros</b> del campamento con las ${n} bien reciben <b>el doble</b>.<br>${S.quedan?`Hoy quedan <b>${S.quedan}</b> plazas.`:'Hoy ya se llenaron las plazas.'}</p>`:''}</div>`}
+ return `<div class="rules"><h3 class="bric">Así ganas boletos ${TK}</h3>
+ <p class="rt">Obligatorio: <b>Fuente · Esencia · Leyes</b></p>
+ <p>${n} preguntas sobre estas tres partes.<br><b>${need} bien</b> = ${bol(R.tmin)} · <b>las ${n} bien</b> = ${bol(R.tall)}</p>
+ ${hasBonus()&&R.tbon?`<p class="rt">★ Bonus: <b>Viaje en el tiempo · Historia</b></p><p>Preguntas extra sobre estas partes.<br><b>Todas bien</b> = +${bol(R.tbon)}</p>`:''}
+ ${R.n&&R.mult>1?`<p class="hot">⚡ Los <b>${R.n} primeros</b> del campamento con las ${n} obligatorias bien reciben <b>el doble</b> de boletos ese día.<br>${S.quedan?`Hoy quedan <b>${S.quedan}</b> plazas.`:'Hoy ya se llenaron las plazas.'}</p>`:''}
+ <p class="fine">Solo cuenta tu primera respuesta. Cada uno recibe sus propias preguntas.</p></div>`}
 
 function cover(){const n=S.questions.length,d=done();
  main.innerHTML=`<section class="cover">${head()}<p class="hi">¡Hola, ${esc(S.name)}!</p>
  ${video()}
  <h2 class="bric qt">Preguntas del día</h2>
- ${n?`<p class="lead">¿Leíste bien el capítulo? ${nMain()} preguntas sobre el capítulo${hasBonus()?' y preguntas bonus':''}. Solo cuenta tu primera respuesta, ¡piénsalo bien!</p>
+ ${n?`<p class="lead">¿Leíste bien el capítulo? ¡Demuéstralo!</p>
  ${rulesHtml()}
  ${d?`<p class="lead">Hoy llevas <b>${bol(S.today)}</b> ${TK}</p>`:''}
  <button class="go" id="start">${d===0?'¡Empezar!':d<n?`Seguir (${d} de ${n})`:'Ver mis boletos'}</button>`
