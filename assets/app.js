@@ -93,6 +93,17 @@ function closed(s){
  <button class="ghost" id="out">No soy ${esc(s.name)}</button></section>`;
  document.getElementById('out').onclick=logout;top()}
 
+/* ---------- competición de hoy (todo el campamento) ---------- */
+const GN={jovenes:'Jóvenes',mayores:'Mayores'};
+function liveBar(){const h=S.hoy;if(!h)return '';
+ return `<div class="live"><div><b>${h.vistos}</b><small>👀 ya vieron el vídeo</small></div><div><b>${h.terminaron}</b><small>✅ ya terminaron las preguntas</small></div>${h.puesto?`<div class="mine"><b>${h.puesto}º</b><small>🏁 tu puesto de hoy</small></div>`:''}</div>
+ ${!h.puesto&&S.quedan>0&&h.terminaron?`<p class="hurry">⚡ ¡Date prisa! Aún quedan ${S.quedan} plazas de doble premio.</p>`:''}`}
+function finTable(){const h=S.hoy;if(!h||!h.lista.length)return '<p class="center pend">Todavía nadie ha terminado hoy. ¡Puedes ser el primero!</p>';
+ return `<div class="finwrap"><table class="board fin"><thead><tr><th>#</th><th>Nombre</th><th>Hora</th></tr></thead><tbody>${h.lista.map(r=>`<tr class="${r.me?'me':''}"><td>${r.n}</td><td>${esc(r.name)}${r.me?' (tú)':''} <span class="gtag">${GN[r.g]||''}</span>${r.x2?' <span title="doble premio">⚡</span>':''}</td><td>${esc(r.h||'')}</td></tr>`).join('')}</tbody></table></div>`}
+function antes(){const h=S.hoy;if(!h||!h.puesto)return '';const b=h.lista.filter(r=>r.n<h.puesto).slice(-3).map(r=>esc(r.name));
+ return `<section class="card center fin1"><p class="rt">🏁 ¡Terminaste el nº ${h.puesto} de todo el campamento hoy!</p>
+ <p>${h.puesto===1?'¡Nadie terminó antes que tú! 🏆':`Justo antes que tú: ${b.join(', ')}.`}</p><p class="pend">${h.vistos} ya vieron el vídeo · ${h.terminaron} ya terminaron</p></section>`}
+
 /* ---------- 1. el vídeo ---------- */
 const nMain=()=>S.questions.filter(q=>!q.bonus).length;
 const okMain=()=>S.questions.filter(q=>!q.bonus&&S.done[q.id]?.ok).length;
@@ -106,7 +117,7 @@ function loadYT(){if(ytReady)return ytReady;ytReady=new Promise((res,rej)=>{if(w
 function videoPage(){const id=vid(),ready=!id||seen()||done()>0,first=S.total===0&&done()===0;
  const label=done()===0?'Ir a las preguntas':!allDone()?`Seguir con las preguntas (${done()} de ${S.questions.length})`:'Ver mis boletos';
  main.innerHTML=`${title()}<p class="hi">¡Hola, ${esc(S.name)}! ${first?'¡Empieza tu camino!':pick(ANIMO.hola)}</p>
- <section class="screen${B?' tall':''}"><div class="vbox">${id?'<div id="yt"></div>':`<p class="soon">🎬 El vídeo del día llega pronto</p>`}</div></section>
+ ${liveBar()}<section class="screen${B?' tall':''}"><div class="vbox">${id?'<div id="yt"></div>':`<p class="soon">🎬 El vídeo del día llega pronto</p>`}</div></section>
  <div class="gate"><button class="go big" id="toq" ${ready?'':'disabled'}>${label} ➜</button>
  <p class="hint" id="hint">${ready?'':'🔒 Mira el vídeo hasta el final y se abrirán las preguntas.'}</p></div>
  <p class="center"><button class="ghost" id="out">No soy ${esc(S.name)}</button></p>`;
@@ -114,7 +125,7 @@ function videoPage(){const id=vid(),ready=!id||seen()||done()>0,first=S.total===
  document.getElementById('out').onclick=logout;top();
  if(id){const unlock=()=>{if(!go.disabled)return;markSeen();go.disabled=false;go.classList.add('pop');document.getElementById('hint').textContent='¡Muy bien! Ya puedes ir a las preguntas.'};
   loadYT().then(()=>{new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:id,playerVars:{rel:0,playsinline:1,modestbranding:1},
-   events:{onStateChange:e=>{if(e.data===0)unlock()},onError:unlock}})}).catch(()=>{const y=document.getElementById('yt');
+   events:{onStateChange:e=>{if(e.data===0){if(!seen())api({a:'visto'}).catch(()=>{});unlock()}},onError:unlock}})}).catch(()=>{const y=document.getElementById('yt');
    if(y)y.outerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1" title="Vídeo del día ${DAY}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;unlock()})}}
 
 /* ---------- 2. reglas y preguntas ---------- */
@@ -176,7 +187,7 @@ function result(){const R=S.rules,n=nMain(),ok=okMain(),need=Math.min(R.min,n),b
  ${bon.length&&R.tbon?`<p>⭐ Bonus: ${S.bonusOk?`todas bien → +${bol(R.tbon)}`:'no todas bien esta vez'}</p>`:''}
  ${S.doble?`<p>⚡ ¡De los ${R.n} primeros! → ×${R.mult}</p>`:''}
  ${S.abierta?.premio?`<p>✍️ Respuesta abierta elegida → +${bol(S.abierta.t)}</p>`:''}</div></section>
- <div class="list">${S.questions.map(li).join('')}</div>
+ ${antes()}<div class="list">${S.questions.map(li).join('')}</div>
  ${S.abierta?(S.abierta.text?`<div class="card open"><small>Tu respuesta abierta</small><p>${esc(S.abierta.text)}</p>${S.abierta.premio?`<p class="win">⭐ ¡Tu respuesta fue elegida! +${bol(S.abierta.t)}</p>`:'<p class="pend">Los madrijim la leerán y elegirán las mejores.</p>'}</div>`:`<p class="center"><button class="go" id="oq">✍️ Responder la pregunta abierta</button></p>`):''}
  <p class="center"><button class="go big" id="cam">Ver mi camino ${TK} ${S.total}</button></p>
  ${next()?'<p class="center"><button class="ghost" id="more">Seguir contestando</button></p>':''}<p class="center"><button class="ghost" id="back">Volver al vídeo</button></p>`;
@@ -191,11 +202,12 @@ function camino(){const mine=S.mine||{};
  <section class="card center tot"><p class="lbl">Tus boletos para el gran sorteo</p><p class="score">${S.total}<span> ${TK}</span></p>
  <p class="cheer">${animoPuesto()||'¡Cada día es una nueva oportunidad de sumar boletos!'}</p>
  <div class="stats"><div><small>Tu puesto</small><b>${S.rank?S.rank+'º':'–'}</b><small>${S.rank?`de ${S.of}`:'usuario de prueba'}</small></div><div><small>Hoy</small><b>${S.today}</b><small>${S.today===1?'boleto':'boletos'}</small></div></div></section>
+ <h2 class="sec">Hoy en el campamento</h2>${liveBar()}<p class="sub">Orden de llegada de hoy, los dos grupos (⚡ = doble premio):</p>${finTable()}
+ ${rows?`<h2 class="sec">Boletos de tu grupo</h2><table class="board"><thead><tr><th>#</th><th>Nombre</th><th>${TK}</th></tr></thead><tbody>${rows}</tbody></table>`:''}
  <h2 class="sec">Las 7 etapas</h2><ol class="road">${st}</ol>
- ${rows?`<h2 class="sec">Tabla del grupo</h2><table class="board"><thead><tr><th>#</th><th>Nombre</th><th>${TK}</th></tr></thead><tbody>${rows}</tbody></table>`:''}
  <p class="center"><button class="go" id="back">Volver</button></p>`;
  document.getElementById('back').onclick=()=>allDone()?result():videoPage();top();
- const mr=main.querySelector('tr.me');if(mr&&S.board.length>12)mr.scrollIntoView({block:'center'})}
+ const fw=main.querySelector('.finwrap'),fr=fw&&fw.querySelector('tr.me');if(fr)fw.scrollTop=Math.max(0,fr.offsetTop-fw.clientHeight/2)}
 
 chrome();if(!KEY){main.innerHTML='<p class="lead">Escanea el código QR de tu cuaderno.</p>'}else if(me?.u&&me?.c)open();else login();
 }
