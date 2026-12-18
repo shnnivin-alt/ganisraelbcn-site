@@ -118,11 +118,12 @@ function state(u, d, list) {
   var open = rows('Abiertas'), users = rows('Usuarios'), T = tickets(list, users, c, open), B = board(u, users, T);
   var myOpen = open.filter(function (r) { return norm(r.usuario) === me && String(r.dia) === dia; })[0];
   var x = T.by[me + '|' + dia] || {}, mr = B.b.filter(function (r) { return r.me; })[0];
+  var perDay = {}; Object.keys(T.by).forEach(function (k) { var y = T.by[k]; if (y.u === me) perDay[y.dia] = (perDay[y.dia] || 0) + y.t; });
   return { day: +d.dia, group: d.grupo, name: u.nombre, questions: qs.map(pub), done: done,
     today: x.t || 0, bonusOk: !!x.bon, doble: !!x.dbl, quedan: Math.max(0, T.N - (T.first[dia] || []).length),
     rules: { min: +c.minimo_correctas || 0, tmin: +c.boletos_minimo || 0, tall: +c.boletos_todas || 0, tbon: +c.boletos_bonus || 0, n: T.N, mult: +c.multiplicador_primeros || 1 },
     abierta: c.pregunta_abierta ? { q: c.pregunta_abierta, text: myOpen ? myOpen.respuesta : '', premio: !!(myOpen && norm(myOpen.premio) === 'si'), t: +c.boletos_abierta || 0, n: +c.premiados_abierta || 10 } : null,
-    total: B.tot[me] || 0, rank: mr ? mr.rank : null, of: B.b.length, board: B.b };
+    total: B.tot[me] || 0, mine: perDay, rank: mr ? mr.rank : null, of: B.b.length, board: B.b };
 }
 
 function handle(p) {
