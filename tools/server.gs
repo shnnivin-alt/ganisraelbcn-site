@@ -113,15 +113,16 @@ function board(u, users, T) {
   return { b: b, tot: tot };
 }
 function hoy(u, d, list, users, T) {
-  var me = norm(u.usuario), dia = String(d.dia), test = {};
-  users.forEach(function (r) { if (norm(r.prueba) === 'si') test[norm(r.usuario)] = 1; });
-  var show = function (x) { return !test[x] || x === me; }, seen = {};
-  rows('Vistos').forEach(function (r) { if (String(r.dia) === dia && show(norm(r.usuario))) seen[norm(r.usuario)] = 1; });
-  list.forEach(function (r) { if (String(r.dia) === dia && show(norm(r.usuario))) seen[norm(r.usuario)] = 1; });
+  // Competición de hoy dentro del grupo del niño (jóvenes / mayores por separado).
+  var me = norm(u.usuario), dia = String(d.dia), g = norm(u.grupo), test = {}, grp = {};
+  users.forEach(function (r) { var k = norm(r.usuario); grp[k] = norm(r.grupo); if (norm(r.prueba) === 'si') test[k] = 1; });
+  var show = function (x) { return grp[x] === g && (!test[x] || x === me); }, seen = {}, order = [];
+  rows('Vistos').forEach(function (r) { var x = norm(r.usuario); if (String(r.dia) === dia && show(x) && !seen[x]) { seen[x] = 1; order.push(x); } });
+  list.forEach(function (r) { var x = norm(r.usuario); if (String(r.dia) === dia && show(x)) seen[x] = 1; });
   var dbl = (T.first[dia] || []).slice(0, T.N), fin = (T.fin[dia] || []).filter(function (x) { return show(x.u); });
   var lista = fin.map(function (x, i) { return { n: i + 1, name: x.name, g: x.g, h: x.h, me: x.u === me, x2: dbl.indexOf(x.u) >= 0 }; });
-  var mine = lista.filter(function (x) { return x.me; })[0];
-  return { vistos: Object.keys(seen).length, terminaron: lista.length, puesto: mine ? mine.n : null, lista: lista };
+  var mine = lista.filter(function (x) { return x.me; })[0], vi = order.indexOf(me);
+  return { vistos: Object.keys(seen).length, terminaron: lista.length, puesto: mine ? mine.n : null, visto: vi >= 0 ? vi + 1 : null, lista: lista };
 }
 function state(u, d, list) {
   var c = cfg(), qs = questions(u, d, c), me = norm(u.usuario), dia = String(d.dia);
@@ -152,7 +153,7 @@ function handle(p) {
       var was = rows('Vistos').some(function (r) { return norm(r.usuario) === norm(u.usuario) && String(r.dia) === String(d.dia); });
       if (!was) sh.appendRow([new Date(), u.usuario, u.nombre, d.grupo, d.dia]);
     } finally { lv.releaseLock(); }
-    return { ok: true };
+    return state(u, d, answers());
   }
   if (p.a === 'text') {
     var txt = String(p.text || '').trim().slice(0, 2000);
