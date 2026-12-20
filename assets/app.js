@@ -100,6 +100,10 @@ const done=()=>S.questions.filter(q=>S.done[q.id]).length;
 const next=()=>S.questions.find(q=>!S.done[q.id]);
 const allDone=()=>S.questions.length>0&&done()>=S.questions.length;
 const vid=()=>(VIDEO[GROUP]||{})[DAY];
+/* Fin del vídeo. Los vídeos verticales y cortos son Shorts: en YouTube vuelven a empezar solos y nunca avisan de que han terminado. Por eso también se vigila el tiempo: llegar al final o dar la vuelta al principio cuenta como terminado. */
+function watchEnd(p,fin){let last=0;const iv=setInterval(()=>{const f=p.getIframe&&p.getIframe();if(!f||!document.body.contains(f)){clearInterval(iv);return}
+ let t,d;try{t=p.getCurrentTime();d=p.getDuration()}catch(_){return}
+ if(d>0&&(t>=d-0.6||(last>=d-2.5&&t<last-3))){clearInterval(iv);try{p.pauseVideo()}catch(_){}fin()}last=t},300)}
 let ytReady=null;
 function loadYT(){if(ytReady)return ytReady;ytReady=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();
  window.onYouTubeIframeAPIReady=()=>res();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=rej;document.head.appendChild(s);setTimeout(rej,9000)});return ytReady}
@@ -114,7 +118,7 @@ function videoPage(){const id=vid(),ready=!id||seen()||done()>0,first=S.total===
  document.getElementById('out').onclick=logout;top();
  if(id){const unlock=()=>{if(!go.disabled)return;markSeen();go.disabled=false;go.classList.add('pop');document.getElementById('hint').textContent='¡Muy bien! Ya puedes ir a las preguntas.'};
   loadYT().then(()=>{new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:id,playerVars:{rel:0,playsinline:1,modestbranding:1},
-   events:{onStateChange:e=>{if(e.data===0)unlock()},onError:unlock}})}).catch(()=>{const y=document.getElementById('yt');
+   events:{onReady:e=>watchEnd(e.target,unlock),onStateChange:e=>{if(e.data===0)unlock()},onError:unlock}})}).catch(()=>{const y=document.getElementById('yt');
    if(y)y.outerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1" title="Vídeo del día ${DAY}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;unlock()})}}
 
 /* ---------- 2. reglas y preguntas ---------- */
