@@ -204,8 +204,15 @@ function antes(){const h=S.hoy;if(!h||!h.puesto)return '';const b=h.lista.filter
 const nMain=()=>S.questions.filter(q=>!q.bonus).length;
 const okMain=()=>S.questions.filter(q=>!q.bonus&&S.done[q.id]?.ok).length;
 const done=()=>S.questions.filter(q=>S.done[q.id]).length;
-const next=()=>S.questions.find(q=>!S.done[q.id]);
-const allDone=()=>S.questions.length>0&&done()>=S.questions.length;
+/* Las bonus no son obligatorias: al acabar las obligatorias el niño elige si las hace o se las salta (y puede volver a ellas desde sus boletos). */
+const LSB=()=>'ganisrael-sinbonus-'+KEY+'-'+(me?.u||'').toLowerCase();
+const skipB=()=>{try{return localStorage.getItem(LSB())==='1'}catch(e){return false}};
+const setSkipB=v=>{try{v?localStorage.setItem(LSB(),'1'):localStorage.removeItem(LSB())}catch(e){}};
+const mainLeft=()=>S.questions.find(q=>!q.bonus&&!S.done[q.id]);
+const bonusLeft=()=>S.questions.find(q=>q.bonus&&!S.done[q.id]);
+const next=()=>mainLeft()||(skipB()?null:bonusLeft());
+const allDone=()=>S.questions.length>0&&!next();
+let bonusYes=false;
 const vid=()=>S.video||(VIDEO[GROUP]||{})[DAY];
 const lateNote=()=>S.late?'<p class="late">⏰ Estás completando una etapa atrasada: hoy vale la <b>mitad de los boletos</b> y no hay doble premio.</p>':'';
 /* Fin del vídeo. Los vídeos verticales y cortos son Shorts: en YouTube vuelven a empezar solos y nunca avisan de que han terminado. Por eso también se vigila el tiempo: llegar al final o dar la vuelta al principio cuenta como terminado. */
@@ -251,7 +258,8 @@ function rulesHtml(){const R=S?S.rules:HM.rules,n=S?nMain():R.nq,need=Math.min(R
  ${AB&&AB.t?`<div class="rbox open"><p class="rt">✍️ Pregunta abierta: <b>${esc(AB.q)}</b></p><p>Las ${AB.n} respuestas más completas y significativas del grupo de ${G} reciben ${bol(AB.t)} extra.</p></div>`:''}
  <div class="rbox late"><p class="rt">⏰ ¿Te perdiste un día?</p><p>Puedes completarlo más tarde, hasta el final del campamento, desde Mi camino. Una etapa atrasada vale la mitad de los boletos (redondeando hacia arriba) y no entra en el doble premio.</p></div>
  <p class="fine">Solo cuenta tu primera respuesta a cada pregunta: ¡piénsalo bien antes de tocar una opción! Cada uno recibe sus propias preguntas.</p></div>`}
-function ask(){const q=next();if(!q)return S.abierta&&!S.abierta.text?openQ():result();cur=q;const n=nMain(),i=S.questions.indexOf(q),nb=S.questions.filter(x=>x.bonus).length;
+function ask(){const q=next();if(!q)return S.abierta&&!S.abierta.text?openQ():result();
+ if(q.bonus&&!bonusYes&&!S.questions.some(x=>x.bonus&&S.done[x.id]))return bonusOffer();cur=q;const n=nMain(),i=S.questions.indexOf(q),nb=S.questions.filter(x=>x.bonus).length;
  main.innerHTML=`<div class="bar">${S.questions.map((x,k)=>`<i class="${S.done[x.id]?(S.done[x.id].ok?'ok':'no'):k===i?'on':''}${x.bonus?' b':''}"></i>`).join('')}</div>
  <div class="qhead"><span>${q.bonus?`★ Pregunta bonus${nb>1?` ${q.n-n} de ${nb}`:''}`:`Pregunta ${q.n} de ${n}`}</span><button class="rl" data-rules>📜 Reglas</button><span>${TK} hoy: ${S.today}</span></div>
  ${done()===0?'<p class="tip">💡 Solo cuenta tu primera respuesta: ¡piénsalo bien antes de tocar!</p>':''}
@@ -259,6 +267,17 @@ function ask(){const q=next();if(!q)return S.abierta&&!S.abierta.text?openQ():re
  <h2 class="qt">${esc(q.q)}</h2><div class="opts" role="group">${q.o.map((o,k)=>`<button class="opt" data-i="${k}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>
  <div class="fb" id="fb" aria-live="polite"></div></section><div class="next" id="nx"></div>`;
  main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.i));wireRules();top()}
+
+function afterQs(){return S.abierta&&!S.abierta.text?openQ():result()}
+function bonusOffer(){const R=S.rules,nb=S.questions.filter(x=>x.bonus).length;
+ main.innerHTML=`<div class="bar">${S.questions.map(x=>`<i class="${S.done[x.id]?(S.done[x.id].ok?'ok':'no'):''}${x.bonus?' b':''}"></i>`).join('')}</div>
+ <section class="card q bonus center offer"><span class="badge">★ Bonus · ${B?'Viaje en el tiempo':'Historia o Viaje en el tiempo'}</span>
+ <h2 class="qt">¡Terminaste las preguntas obligatorias! 🎉</h2>
+ <p class="lead">¿Quieres ${nb===1?'una pregunta bonus':`${nb} preguntas bonus`}? No ${nb===1?'es obligatoria':'son obligatorias'}${R.tbon?`: si ${nb===1?'la respondes bien':nb===2?'respondes bien las dos':'las respondes todas bien'}, ganas ${bol(R.tbon)} extra ${TK}`:''}.</p>
+ <div class="next center"><button class="go big" id="byes">⭐ ¡Sí, al bonus!</button></div></section>
+ <p class="center"><button class="ghost" id="bno">Saltar el bonus</button></p>`;
+ document.getElementById('byes').onclick=()=>{bonusYes=true;setSkipB(false);ask()};
+ document.getElementById('bno').onclick=()=>{setSkipB(true);afterQs()};top()}
 
 async function choose(i){const q=cur,btns=[...main.querySelectorAll('.opt')],had=S.today;btns.forEach(b=>b.disabled=true);btns[i].classList.add('sel');
  const fb=document.getElementById('fb');fb.innerHTML='<p><span class="spin"></span>Comprobando…</p>';fb.classList.add('show');
@@ -294,7 +313,7 @@ function result(){view='day';drawHeader();const R=S.rules,n=nMain(),ok=okMain(),
  main.innerHTML=`<section class="card center res"><p class="lbl">Hoy ganaste</p><p class="score"><span class="num" id="cnt">0</span><span> ${S.today===1?'boleto':'boletos'}</span></p>${tix(S.today)}
  <p class="cheer">${animoFinal()}</p>
  <div class="why"><p>📘 Obligatorias: <b>${ok} de ${n}</b> bien → ${base?bol(base):'sin boleto'}</p>
- ${bon.length&&R.tbon?`<p>⭐ Bonus: ${S.bonusOk?`todas bien → +${bol(R.tbon)}`:'no todas bien esta vez'}</p>`:''}
+ ${bon.length&&R.tbon?`<p>⭐ Bonus: ${S.bonusOk?`todas bien → +${bol(R.tbon)}`:(bonusLeft()?'todavía sin hacer':'no todas bien esta vez')}</p>`:''}
  ${S.doble?`<p>⚡ ¡De los ${R.n} primeros! → ×${R.mult}</p>`:''}
  ${S.late?'<p>⏰ Etapa atrasada → la mitad de los boletos</p>':''}
  ${S.abierta?.premio?`<p>✍️ Respuesta abierta elegida → +${bol(S.abierta.t)}</p>`:''}</div></section>
@@ -302,8 +321,8 @@ function result(){view='day';drawHeader();const R=S.rules,n=nMain(),ok=okMain(),
  ${S.abierta?(S.abierta.text?`<div class="card open"><small>Tu respuesta abierta</small><p>${esc(S.abierta.text)}</p>${S.abierta.premio?`<p class="win">⭐ ¡Tu respuesta fue elegida! +${bol(S.abierta.t)}</p>`:'<p class="pend">Los madrijim la leerán y elegirán las mejores.</p>'}</div>`:`<p class="center"><button class="go" id="oq">✍️ Responder la pregunta abierta</button></p>`):''}
  <p class="center"><button class="go big" id="cam">Ver mi camino ${TK} ${HM?HM.total:S.total}</button></p>
  ${S.late?'':`<h2 class="sec">La carrera de hoy</h2>${liveBar()}<p class="sub">Orden de llegada de hoy entre ${GRP} (⚡ = doble premio):</p>${finTable()}`}
- ${next()?'<p class="center"><button class="ghost" id="more">Seguir contestando</button></p>':''}<p class="center"><button class="ghost" id="back">Volver al vídeo</button></p>`;
- const m=document.getElementById('more');if(m)m.onclick=ask;const oq=document.getElementById('oq');if(oq)oq.onclick=openQ;
+ ${next()?'<p class="center"><button class="ghost" id="more">Seguir contestando</button></p>':skipB()&&bonusLeft()?'<p class="center"><button class="go" id="bback">⭐ Hacer las preguntas bonus</button></p>':''}<p class="center"><button class="ghost" id="back">Volver al vídeo</button></p>`;
+ const m=document.getElementById('more');if(m)m.onclick=ask;const bb=document.getElementById('bback');if(bb)bb.onclick=()=>{bonusYes=true;setSkipB(false);ask()};const oq=document.getElementById('oq');if(oq)oq.onclick=openQ;
  document.getElementById('cam').onclick=()=>homePage();document.getElementById('back').onclick=videoPage;top();
  const fw=main.querySelector('.finwrap'),fr=fw&&fw.querySelector('tr.me');if(fr)fw.scrollTop=Math.max(0,fr.offsetTop-fw.clientHeight/2);
  countUp(document.getElementById('cnt'),S.today);if(S.today)confetti(B?24:50);
