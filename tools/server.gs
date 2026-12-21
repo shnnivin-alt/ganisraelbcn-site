@@ -46,11 +46,13 @@ function shabat() {
   var t = stamp(new Date());
   return { on: t >= a && t < b, desde: a, hasta: b };
 }
+// Un día puede durar varios días: columna opcional hasta en Dias (vacía = solo la fecha).
+function hasta(d) { return d.hasta || d.fecha; }
 // Estado de un día: pronto (todavía no), hoy, atrasado (ya pasó, se puede completar con la mitad de boletos), fin (terminó el campamento).
 function status(d, test) {
   var sb = shabat(); if (sb && sb.on && !test) return { st: 'shabat', open: false };
-  var t = now(), last = groupDays(d.grupo).map(function (r) { return r.fecha; }).sort().pop();
-  var st = (t.day < d.fecha || (t.day === d.fecha && t.h < 6)) ? 'pronto' : t.day === d.fecha ? 'hoy' : t.day <= last ? 'atrasado' : 'fin';
+  var t = now(), last = groupDays(d.grupo).map(hasta).sort().pop();
+  var st = (t.day < d.fecha || (t.day === d.fecha && t.h < 6)) ? 'pronto' : t.day <= hasta(d) ? 'hoy' : t.day <= last ? 'atrasado' : 'fin';
   return { st: st, open: test || st === 'hoy' || st === 'atrasado' };
 }
 function dayFor(p, u) {
@@ -94,7 +96,7 @@ function tab(name, hdr) { var s = ss().getSheetByName(name); if (!s) { s = ss().
 // redondeado hacia arriba, y sin doble premio.
 function tickets(list, users, c, open) {
   var meta = {}, fechas = {};
-  rows('Dias').forEach(function (r) { fechas[norm(r.grupo) + '|' + r.dia] = r.fecha; });
+  rows('Dias').forEach(function (r) { fechas[norm(r.grupo) + '|' + r.dia] = hasta(r); });
   rows('Preguntas').forEach(function (r) {
     var k = norm(r.grupo) + '|' + r.dia; meta[k] = meta[k] || { main: {}, bonus: {}, nm: 0, nb: 0 };
     if (norm(r.tipo) === 'bonus') { meta[k].bonus[r.id] = 1; meta[k].nb++; } else { meta[k].main[r.id] = 1; meta[k].nm++; }

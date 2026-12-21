@@ -75,13 +75,13 @@ function admTot(T) {
 // El día del campamento que es hoy (1..7), por las fechas de la hoja Dias.
 function admToday() {
   var t = now().day, ds = groupDays('jovenes'); if (!ds.length) return 1;
-  var hit = ds.filter(function (d) { return d.fecha === t; })[0];
+  var hit = ds.filter(function (d) { return d.fecha <= t && t <= hasta(d); })[0];
   if (hit) return +hit.dia;
   return t < ds[0].fecha ? +ds[0].dia : +ds[ds.length - 1].dia;
 }
 function admDays() {
   var t = now().day;
-  return groupDays('jovenes').map(function (d) { return { d: +d.dia, fecha: d.fecha, hoy: d.fecha === t, pasado: d.fecha < t }; });
+  return groupDays('jovenes').map(function (d) { return { d: +d.dia, fecha: d.fecha, hoy: d.fecha <= t && t <= hasta(d), pasado: hasta(d) < t }; });
 }
 function admActivity(u) {
   var k = norm(u);
