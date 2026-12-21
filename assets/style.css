@@ -497,3 +497,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .ytout::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}
 .ytout>*{position:relative}
 .ytout p{margin:0;color:#fff;font-weight:700;font-size:15px;max-width:260px}
+
+/* pantalla "¿quieres el bonus?" */
+.offer .qt{margin-top:10px}
+.offer .next{text-align:center}
