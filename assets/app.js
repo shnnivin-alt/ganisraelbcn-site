@@ -212,6 +212,9 @@ const lateNote=()=>S.late?'<p class="late">⏰ Estás completando una etapa atra
 function watchEnd(p,fin){let last=0;const iv=setInterval(()=>{const f=p.getIframe&&p.getIframe();if(!f||!document.body.contains(f)){clearInterval(iv);return}
  let t,d;try{t=p.getCurrentTime();d=p.getDuration()}catch(_){return}
  if(d>0&&(t>=d-0.6||(last>=d-2.5&&t<last-3))){clearInterval(iv);try{p.pauseVideo()}catch(_){}fin()}last=t},300)}
+/* En el iPhone, dentro de la app instalada (pantalla de inicio), YouTube se queda en negro: es un fallo de iOS. Allí el vídeo se abre en YouTube y las preguntas se abren al volver, si pasó al menos VUELTA segundos fuera. */
+const VUELTA=40;
+const fuera=()=>isIOS()&&standalone();
 let ytReady=null;
 function loadYT(){if(ytReady)return ytReady;ytReady=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();
  window.onYouTubeIframeAPIReady=()=>res();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=rej;document.head.appendChild(s);setTimeout(rej,9000)});return ytReady}
@@ -219,7 +222,7 @@ let greet=true;
 function videoPage(){view='day';drawHeader();const id=vid(),ready=!id||seen()||done()>0,first=S.total===0&&done()===0;
  const label=done()===0?'Ir a las preguntas':!allDone()?`Seguir con las preguntas (${done()} de ${S.questions.length})`:'Ver mis boletos';
  main.innerHTML=`${title()}<p class="hi">¡Hola, ${esc(S.name)}! ${first?'¡Empieza tu camino!':pick(ANIMO.hola)}</p>
- ${lateNote()}<div id="lv">${S.late?'':liveBar()}</div><section class="screen${B?' tall':''}"><div class="vbox">${id?'<div id="yt"></div>':`<p class="soon">🎬 El vídeo del día llega pronto</p>`}</div></section>
+ ${lateNote()}<div id="lv">${S.late?'':liveBar()}</div><section class="screen${B?' tall':''}"><div class="vbox">${!id?`<p class="soon">🎬 El vídeo del día llega pronto</p>`:fuera()?`<div class="ytout" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg)"><button class="go big" id="ytgo">▶️ Ver el vídeo</button><p id="ytmsg">Se abre en YouTube. Cuando termines, vuelve aquí.</p></div>`:'<div id="yt"></div>'}</div></section>
  <div class="gate"><button class="go big" id="toq" ${ready?'':'disabled'}>${label} ➜</button>
  <p class="hint" id="hint">${ready?'':'🔒 Mira el vídeo hasta el final y se abrirán las preguntas.'}</p></div>
  <p class="center">${rulesBtn()}</p><p class="center"><button class="ghost" id="home">← Mi camino</button></p>`;
@@ -227,6 +230,11 @@ function videoPage(){view='day';drawHeader();const id=vid(),ready=!id||seen()||d
  document.getElementById('home').onclick=()=>homePage();wireRules();top();
  if(id){const unlock=()=>{if(!go.disabled)return;markSeen();go.disabled=false;go.classList.add('pop');document.getElementById('hint').textContent='¡Muy bien! Ya puedes ir a las preguntas.'};
   let ended=0;const fin=()=>{if(ended++)return;if(!seen())api({a:'visto'}).then(s=>{if(s&&s.hoy){take(s);drawHeader();const lv=document.getElementById('lv');if(lv)lv.innerHTML=liveBar();banner(vistoMsg(),true)}}).catch(()=>{});unlock()};
+  if(fuera()){let t0=0;const msg=document.getElementById('ytmsg');
+   document.getElementById('ytgo').onclick=()=>{t0=Date.now();window.open('https://www.youtube.com/watch?v='+encodeURIComponent(id),'_blank')};
+   const back=()=>{if(!document.getElementById('ytgo')){document.removeEventListener('visibilitychange',back);return}
+    if(document.hidden||!t0)return;if(Date.now()-t0>=VUELTA*1000){fin();msg.textContent='¡Muy bien! Ya puedes ir a las preguntas.'}else msg.textContent='Mira el vídeo hasta el final y luego vuelve aquí.'};
+   document.addEventListener('visibilitychange',back);return}
   loadYT().then(()=>{new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:id,playerVars:{rel:0,playsinline:1,modestbranding:1},
    events:{onReady:e=>watchEnd(e.target,fin),onStateChange:e=>{if(e.data===0)fin()},onError:unlock}})}).catch(()=>{const y=document.getElementById('yt');
    if(y)y.outerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1" title="Vídeo del día ${DAY}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;unlock()})}}

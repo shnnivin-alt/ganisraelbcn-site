@@ -491,3 +491,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .steps{margin:6px 0 12px;padding-inline-start:22px;font-size:17px}
 .steps li{margin-bottom:10px}
 .inst{margin-top:-4px}
+
+/* vídeo fuera de la app (iPhone instalado) */
+.ytout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:#000 center/cover no-repeat;text-align:center}
+.ytout::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.ytout>*{position:relative}
+.ytout p{margin:0;color:#fff;font-weight:700;font-size:15px;max-width:260px}
