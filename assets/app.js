@@ -122,7 +122,7 @@ function extraWin(){const all=newExtras(),xs=all.filter(x=>x.n>0);if(!all.length
  o.querySelector('#twok').onclick=close;o.onclick=e=>{if(e.target===o)close()};return true}
 // Mientras la página está abierta, mira cada 2 minutos (y al volver a ella) si llegaron boletos nuevos.
 let pollT=0;async function poll(){if(!HM||!me?.u||document.hidden)return;const was=HM.total;
- try{const s=await api({a:'home'});HM=s.home;if(HM.total!==was){drawHeader();if(view==='home'&&!document.querySelector('.tw,.modal'))homePage(null,true)}extraWin()}catch(e){}}
+ try{const s=await api({a:'home'},0);HM=s.home;if(HM.total!==was){drawHeader();if(view==='home'&&!document.querySelector('.tw,.modal'))homePage(null,true)}extraWin()}catch(e){}}
 function startPoll(){clearInterval(pollT);pollT=setInterval(poll,120000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 function rulesModal(){const m=document.createElement('div');m.className='modal';
@@ -132,12 +132,20 @@ const rulesBtn=()=>`<button class="rulesb" data-rules>📜 ¿Cómo se ganan bole
 const wireRules=()=>main.querySelectorAll('[data-rules]').forEach(b=>b.onclick=rulesModal);
 
 /* ---------- servidor ---------- */
-async function api(body){
- const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,u:me.u,c:me.c,k:KEY})});
- const j=await r.json();if(j.error){const e=new Error(j.error);e.server=true;throw e}return j}
+// Si el servidor está saturado (muchos niños a la vez) o se corta la red, se vuelve a intentar solo,
+// hasta 3 veces con esperas crecientes. Repetir es seguro: el servidor solo cuenta la primera respuesta.
+const BUSY=/lock|too many|simultaneous|timed? ?out|service|exceeded|internal|try again|quota|rate/i;
+const BUSYMSG='Ahora hay muchos niños a la vez. Espera unos segundos e inténtalo otra vez.';
+async function api(body,tries=3){
+ for(let i=0;;i++){let j=null;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,u:me.u,c:me.c,k:KEY})});j=await r.json()}catch(_){}
+  if(j&&!j.error)return j;
+  if(j&&!BUSY.test(j.error)){const e=new Error(j.error);e.server=true;throw e}
+  if(i>=tries){const e=new Error(j?BUSYMSG:'net');e.busy=!!j;throw e}
+  await new Promise(r=>setTimeout(r,1000*(i+1)+Math.random()*1500))}}
 function oops(e,retry){
  if(e.server&&/incorrecto/.test(e.message)){const u=me?.u;saveMe(null);S=null;HM=null;drawHeader();return login(e.message,u)}
- main.innerHTML=`<section class="card center"><p>${e.server?esc(e.message):'No hay conexión. Comprueba internet e inténtalo otra vez.'}</p>
+ main.innerHTML=`<section class="card center"><p>${e.server?esc(e.message):e.busy?BUSYMSG:'No hay conexión. Comprueba internet e inténtalo otra vez.'}</p>
  ${e.server?'':'<button class="go" id="re">Intentar otra vez</button><br>'}<button class="ghost" id="out">Entrar con otro usuario</button></section>`;
  const re=document.getElementById('re');if(re)re.onclick=retry;document.getElementById('out').onclick=logout}
 function logout(){saveMe(null);S=null;HM=null;view='home';drawHeader();login()}
@@ -283,7 +291,7 @@ async function choose(i){const q=cur,btns=[...main.querySelectorAll('.opt')],had
  const fb=document.getElementById('fb');fb.innerHTML='<p><span class="spin"></span>Comprobando…</p>';fb.classList.add('show');
  let s;try{s=await api({a:'answer',id:q.id,choice:i})}catch(e){
   if(e.server)return oops(e,()=>openDay(dayInfo(DAY)));
-  fb.innerHTML='<p>No hay conexión. Toca otra vez tu respuesta.</p>';btns.forEach(b=>{b.disabled=false;b.classList.remove('sel')});return}
+  fb.innerHTML=`<p>${e.busy?'Hay muchos niños a la vez. Espera un momento y':'No hay conexión.'} Toca otra vez tu respuesta.</p>`;btns.forEach(b=>{b.disabled=false;b.classList.remove('sel')});return}
  if(s.closed){take(s);return locked(s.day,s.closed)}take(s);drawHeader();const r=s.result;
  btns.forEach((b,k)=>{b.classList.remove('sel');if(k===r.correct)b.classList.add('ok');else if(k===r.choice)b.classList.add('bad')});
  fb.className='fb show '+(r.ok?'good':'miss');if(r.ok&&!r.again)confetti(B?10:28);
@@ -303,7 +311,7 @@ function openQ(){const A=S.abierta;
  document.getElementById('skip').onclick=result;
  bt.onclick=async()=>{const t=ta.value.trim();if(t.length<10){te.textContent='Escribe un poco más, por favor.';ta.focus();return}
   bt.disabled=true;te.innerHTML='<span class="spin"></span>Enviando…';
-  try{take(await api({a:'text',text:t}));drawHeader();result()}catch(e){bt.disabled=false;te.textContent=e.server?e.message:'No hay conexión. Inténtalo otra vez.'}};
+  try{take(await api({a:'text',text:t}));drawHeader();result()}catch(e){bt.disabled=false;te.textContent=e.server?e.message:e.busy?BUSYMSG:'No hay conexión. Inténtalo otra vez.'}};
  top();ta.focus({preventScroll:true})}
 
 /* ---------- 3. boletos de hoy ---------- */
