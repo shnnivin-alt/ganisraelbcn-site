@@ -69,6 +69,12 @@ he: {
   r_video_ok: 'לכל 14 הסרטונים יש מזהה YouTube', r_video_warn: 'חסרים {n} סרטונים: {list}',
   a_login: 'נכנס לדסק', a_premio_abierta: 'בחר תשובה פתוחה', a_quitar_premio: 'ביטל בחירה של תשובה', a_boletos_equipo: 'הוסיף כרטיסים',
   a_borrar_boletos: 'מחק כרטיסים', a_sorteo: 'הגריל', a_anular_sorteo: 'ביטל זכייה', a_nuevo_nino: 'הוסיף ילד', a_cambiar_nino: 'שינה פרטי ילד', a_borrar_nino: 'מחק ילד',
+  mk_title: 'סימון לילדים בלי טלפון', mk_btn: 'סימון לילדים בלי טלפון',
+  mk_hint: 'מסמנים לפי הסדר: סרטון, שאלות, בונוס. השאלות נותנות {p} כרטיסים, והבונוס עוד {b}. נשמר לבד.',
+  mk_v: 'סרטון', mk_p: 'שאלות', mk_b: 'בונוס', mk_site: 'באתר', mk_site_l: 'כבר נעשה באתר', mk_legend: 'מה שהילד כבר עשה באתר מופיע עם מנעול, ואי אפשר לשנות אותו.',
+  mk_saving: 'שומר…', mk_saved: 'הכול נשמר', mk_wait: 'עוד לא נשמר', mk_future: 'היום הזה עוד לא התחיל, ולכן אי אפשר לסמן.',
+  mk_fail: 'הסימון לא נשמר: {e}', mk_casc: 'בוטלו גם הסימונים שאחריו', mk_by: 'סומן על ידי {n}', mk_tag: 'סומן',
+  a_marcar: 'סימן לילדים', E_FUTURO: 'היום הזה עוד לא התחיל',
   E_LOGIN: 'שם משתמש או סיסמה לא נכונים', E_LOCKED: 'יותר מדי ניסיונות. אפשר לנסות שוב בעוד 10 דקות.',
   E_SESSION: 'הכניסה פגה. צריך להיכנס שוב.', E_CHANGED: 'מישהו אחר שינה את זה בינתיים. מרעננים ומנסים שוב.',
   E_MAX: 'כבר נבחר המספר המקסימלי של תשובות בקבוצה הזאת ביום הזה. כדי לבחור עוד, מבטלים קודם בחירה אחרת.',
@@ -135,6 +141,12 @@ es: {
   r_video_ok: 'Los 14 vídeos tienen ID de YouTube', r_video_warn: 'Faltan {n} vídeos: {list}',
   a_login: 'entró al escritorio', a_premio_abierta: 'eligió una respuesta abierta', a_quitar_premio: 'quitó una elección', a_boletos_equipo: 'añadió boletos',
   a_borrar_boletos: 'borró boletos', a_sorteo: 'sorteó', a_anular_sorteo: 'anuló un premio', a_nuevo_nino: 'añadió un niño', a_cambiar_nino: 'cambió datos de un niño', a_borrar_nino: 'borró un niño',
+  mk_title: 'Marcar a los niños sin móvil', mk_btn: 'Marcar a los niños sin móvil',
+  mk_hint: 'Se marca en orden: vídeo, preguntas, bonus. Las preguntas dan {p} boletos y el bonus {b} más. Se guarda solo.',
+  mk_v: 'Vídeo', mk_p: 'Preguntas', mk_b: 'Bonus', mk_site: 'en el sitio', mk_site_l: 'ya hecho en el sitio', mk_legend: 'Lo que el niño ya hizo en el sitio sale con un candado y no se puede cambiar.',
+  mk_saving: 'Guardando…', mk_saved: 'Todo guardado', mk_wait: 'Sin guardar todavía', mk_future: 'Este día todavía no ha empezado y no se puede marcar.',
+  mk_fail: 'No se guardó la marca: {e}', mk_casc: 'Se quitaron también las marcas siguientes', mk_by: 'Marcado por {n}', mk_tag: 'marcado',
+  a_marcar: 'marcó a niños', E_FUTURO: 'Este día todavía no ha empezado',
   E_LOGIN: 'Usuario o contraseña incorrectos', E_LOCKED: 'Demasiados intentos. Prueba otra vez en 10 minutos.',
   E_SESSION: 'La sesión terminó. Entra otra vez.', E_CHANGED: 'Alguien lo cambió mientras tanto. Actualiza y prueba otra vez.',
   E_MAX: 'Ya se eligió el máximo de respuestas de este grupo para este día. Para elegir otra, quita primero una elección.',
@@ -150,7 +162,7 @@ const store = { get() { try { return JSON.parse(localStorage.getItem(LSK) || '{}
   set(o) { try { localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} } };
 let S = store.get();
 let lang = S.lang === 'es' ? 'es' : 'he';
-const V = { view: 'hoy', dia: null, days: [], g: S.g || 'all', kid: null, from: 'ninos', sel: null, q: '', abf: 'all', qhard: false, sg: 'jovenes', data: null, seq: 0, at: '' };
+const V = { view: 'hoy', dia: null, days: [], g: S.g || 'all', kid: null, from: 'ninos', sel: null, q: '', abf: 'all', qhard: false, sg: 'jovenes', mg: 'jovenes', data: null, seq: 0, at: '' };
 const save = () => store.set({ t: S.t, name: S.name, lang, g: V.g, chosen: S.chosen });
 
 const $ = s => document.querySelector(s);
@@ -180,6 +192,9 @@ const IC = {
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   gift: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+  quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
@@ -193,7 +208,7 @@ async function api(a, d) {
   if (!API) throw new Error('E_NOAPI');
   let r;
   try {
-    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ a, t: S.t }, d || {})) }).then(x => x.json());
+    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: a === 'adm_marcar', body: JSON.stringify(Object.assign({ a, t: S.t }, d || {})) }).then(x => x.json());
   } catch (e) { throw new Error('E_NET'); }
   if (r && r.error) {
     if (r.error === 'E_SESSION' && a !== 'adm_login') { S.t = ''; save(); login(t('E_SESSION')); }
@@ -215,7 +230,7 @@ function frame() {
     ${S.t ? `<button data-act="refresh" aria-label="${tt('refresh')}">${ic('ref')}</button>` : ''}<button data-act="lang" aria-label="${tt('lang')}">${tt('other_lang')}</button></div>`;
   nav.hidden = !S.t;
   const tabs = [['hoy', 'hoy', 'nav_hoy'], ['respuestas', 'ab', 'nav_ab'], ['boletos', 'bol', 'nav_bol'], ['ninos', 'ninos', 'nav_ninos'], ['mas', 'mas', 'nav_mas']];
-  const cur = { kid: V.from, sorteo: 'boletos', preguntas: 'mas', revision: 'mas', registro: 'mas' }[V.view] || V.view;
+  const cur = { kid: V.from === 'marcas' ? 'hoy' : V.from, marcas: 'hoy', sorteo: 'boletos', preguntas: 'mas', revision: 'mas', registro: 'mas' }[V.view] || V.view;
   nav.innerHTML = tabs.map(([v, i, k]) => `<button data-act="go" data-v="${v}" ${cur === v ? 'aria-current="page"' : ''}>${ic(i)}<span>${tt(k)}</span></button>`).join('');
 }
 function tools(withDay, withGroup) {
@@ -238,7 +253,7 @@ async function load(view, quiet) {
     if (my !== V.seq) return;
     V.data = d; V.at = hm();
     if (d.days) { V.days = d.days; if (V.dia == null) V.dia = d.hoy || d.dia; }
-    VIEWS[view].draw(d);
+    if (quiet && view === 'kid') drawKeep(); else VIEWS[view].draw(d);
   } catch (e) {
     if (my !== V.seq || !S.t) return;
     if (quiet) return;
@@ -246,6 +261,7 @@ async function load(view, quiet) {
   }
 }
 function go(view, opts) {
+  mFlush();
   V.view = view; V.data = null; Object.assign(V, opts || {});
   if (view !== 'boletos') V.sel = null;
   const h = view === 'kid' ? '' : view;
@@ -267,7 +283,7 @@ function hoyCard(g, o, max) {
     <ul class="legend">${seg.map(([k, n]) => `<li><i class="s-${k}"></i>${tt('st_' + k)}<b>${n}</b></li>`).join('')}</ul>
     <div class="kpis"><div><b>${o.abiertas}</b><span>${tt('open_answers')}</span></div><div><b>${o.premiadas}/${max}</b><span>${tt('chosen')}</span></div><div><b>${o.boletos}</b><span>${tt('tickets_today')}</span></div></div>
     <details open><summary>${tt('arrival')} <b>${o.llegada.length}</b></summary>
-      ${o.llegada.length ? `<ol class="list">${o.llegada.map(x => `<li><button class="row" data-act="kid" data-u="${esc(x.u)}"><span class="n">${x.n}</span><span class="nm">${esc(x.name)}</span>${x.x2 ? '<span class="chip gold">×2</span>' : ''}${x.late ? `<span class="chip">${tt('late')}</span>` : ''}<span class="sm">${tt('q_of', { ok: x.ok, of: x.of })}</span><span class="h">${esc(x.h)}</span></button></li>`).join('')}</ol>` : `<p class="empty">${tt('nobody')}</p>`}
+      ${o.llegada.length ? `<ol class="list">${o.llegada.map(x => `<li><button class="row" data-act="kid" data-u="${esc(x.u)}"><span class="n">${x.n}</span><span class="nm">${esc(x.name)}</span>${x.x2 ? '<span class="chip gold">×2</span>' : ''}${x.late ? `<span class="chip">${tt('late')}</span>` : ''}${x.mk ? `<span class="chip ok">${tt('mk_tag')}</span>` : `<span class="sm">${tt('q_of', { ok: x.ok, of: x.of })}</span>`}<span class="h">${esc(x.h)}</span></button></li>`).join('')}</ol>` : `<p class="empty">${tt('nobody')}</p>`}
     </details>
     <details><summary>${tt('missing')} <b>${o.faltan.length}</b></summary>
       ${o.faltan.length ? `<ul class="list">${o.faltan.map(x => `<li><button class="row" data-act="kid" data-u="${esc(x.u)}"><span class="dot" style="background:${st[x.st]}"></span><span class="nm">${esc(x.name)}</span><span class="sm">${x.st === 'empezo' ? tt('answered_n', { n: x.n, of: x.of }) : tt('st_' + x.st + '1')}</span></button></li>`).join('')}</ul>` : `<p class="empty">${tt('all_done')}</p>`}
@@ -277,10 +293,94 @@ function hoyCard(g, o, max) {
 const vHoy = {
   get: () => api('adm_hoy', { dia: V.dia }),
   draw: d => {
-    main.innerHTML = tools(true, true) + `<p class="note">${tt('x2left', { n: d.quedan, N: d.N })}</p>
+    main.innerHTML = tools(true, true) + `<div class="actions"><button class="btn pri wide" data-act="go" data-v="marcas">${ic('check')}${tt('mk_btn')}</button></div><p class="note">${tt('x2left', { n: d.quedan, N: d.N })}</p>
       <div class="grid ${V.g === 'all' ? 'two' : ''}">${groupsShown().map(g => hoyCard(g, d.g[g], d.max)).join('')}</div>` + updated();
   }
 };
+
+// ---------- Marcas: niños sin móvil ----------
+// x.mk = pasos marcados por un madrij ('vpb'), x.st = pasos que el niño ya hizo en el sitio. El orden es v → p → b.
+// Cada toque se ve al momento; los cambios se juntan y se mandan en una sola petición (Apps Script es lento).
+const PASOS = [['v', 'play'], ['p', 'quiz'], ['b', 'star']];
+const MQ = { q: new Map(), timer: 0, busy: false }; // 'dia|usuario' -> { dia, u, was, mk }
+const mHas = (x, s) => x.mk.includes(s) || x.st.includes(s);
+function mSteps(x, dia, open) {
+  return `<span class="steps" role="group">${PASOS.map(([s, i], k) => {
+    const mk = x.mk.includes(s), site = !mk && x.st.includes(s), free = k === 0 || mHas(x, PASOS[k - 1][0]);
+    return `<button class="step ${mk ? 'on' : site ? 'site' : ''}" data-act="mark" data-s="${s}" data-u="${esc(x.u)}" data-d="${dia}" aria-pressed="${mk || site}" ${site || !free || !open ? 'disabled' : ''}
+      aria-label="${tt('mk_' + s)}${site ? ' · ' + tt('mk_site_l') : ''}">${ic(mk ? 'check' : site ? 'lock' : i)}<span>${tt('mk_' + s)}</span></button>`; }).join('')}</span>`;
+}
+// Cambios que todavía no llegaron al servidor, encima de los datos recién cargados.
+const mOver = (x, dia) => { const e = MQ.q.get(dia + '|' + x.u); if (e) x.mk = e.mk; return x; };
+const mRow = x => `<li class="mr" data-k="${esc(x.u)}"><button class="mn" data-act="kid" data-u="${esc(x.u)}">${esc(x.name)}${testTag(x.test)}</button><span class="chip ${x.t ? 'gold' : ''}">${ic('bol')}${x.t}</span>${mSteps(x, V.data.dia, V.data.abierto[x.g])}</li>`;
+function mRows(d) {
+  const q = V.q.trim().toLowerCase();
+  // Los que ya terminaron solos en el sitio van al final: arriba quedan los que hay que marcar.
+  const list = d.list.filter(x => x.g === V.mg && (!q || x.name.toLowerCase().includes(q) || x.u.toLowerCase().includes(q))).sort((a, b) => (a.test - b.test) || (a.st.includes('p') - b.st.includes('p')) || a.name.localeCompare(b.name));
+  return `<ul class="tb">${list.map(mRow).join('')}</ul>`;
+}
+const vMar = {
+  get: () => api('adm_marcas', { dia: V.dia }),
+  draw: d => {
+    d.list.forEach(x => mOver(x, d.dia));
+    main.innerHTML = `<button class="back" data-act="go" data-v="hoy">${ic('back', 'flip')}${tt('nav_hoy')}</button><h1 class="vh">${tt('mk_title')}</h1>` + tools(true, false) + `
+      <div class="tools"><div class="seg" role="group">${GR.map(g => `<button data-act="mg" data-g="${g}" aria-pressed="${V.mg === g}">${tt('g_' + g)}</button>`).join('')}</div></div>
+      <p class="note">${d.abierto[V.mg] ? tt('mk_hint', { p: d.tall, b: d.tbon }) + ' ' + tt('mk_legend') : tt('mk_future')}</p>
+      <input id="q" class="search" type="search" placeholder="${tt('search')}" value="${esc(V.q)}" autocomplete="off">
+      <div id="rows">${mRows(d)}</div><p id="mst" class="mst" role="status"></p>`;
+    mStatus();
+  }
+};
+function mStatus(k) {
+  const el = $('#mst'); if (!el) return;
+  k = k || (MQ.busy ? 'mk_saving' : MQ.q.size ? 'mk_wait' : '');
+  el.textContent = k ? t(k) : ''; el.classList.toggle('show', !!k);
+}
+function mPaint(x) { // redibuja solo esta fila, sin perder el foco
+  const f = document.activeElement, s = f && f.dataset && f.dataset.act === 'mark' ? f.dataset.s : '';
+  const li = [...main.querySelectorAll('.mr')].find(e => e.dataset.k === x.u); if (!li) return;
+  const had = li.contains(f); li.outerHTML = mRow(x);
+  if (had && s) { const n = [...main.querySelectorAll('.mr')].find(e => e.dataset.k === x.u).querySelector(`[data-s="${s}"]`); n && n.focus({ preventScroll: true }); }
+}
+function mark(el) {
+  const s = el.dataset.s, dia = +el.dataset.d, kid = V.view === 'kid';
+  const x = kid ? V.data.days.find(d => d.d === dia) : V.data.list.find(e => e.u === el.dataset.u); if (!x) return;
+  const u = el.dataset.u, key = dia + '|' + u, was = MQ.q.has(key) ? MQ.q.get(key).was : x.mk;
+  if (x.mk.includes(s)) {
+    const n = x.mk.length; x.mk = x.mk.replace(s, '');
+    if (!mHas(x, 'v')) x.mk = x.mk.replace('p', '');
+    if (!mHas(x, 'p')) x.mk = x.mk.replace('b', '');
+    if (x.mk.length < n - 1) toast(t('mk_casc'));
+  } else x.mk = PASOS.map(p => p[0]).filter(k => k === s || x.mk.includes(k)).join('');
+  if (x.mk === was && !MQ.busy) MQ.q.delete(key); else MQ.q.set(key, { dia, u, was, mk: x.mk });
+  if (kid) drawKeep(); else mPaint(x);
+  mStatus(); clearTimeout(MQ.timer); MQ.timer = setTimeout(mFlush, 900);
+}
+async function mFlush() {
+  clearTimeout(MQ.timer);
+  if (MQ.busy || !MQ.q.size || !S.t) return;
+  MQ.busy = true; mStatus();
+  const dia = [...MQ.q.values()][0].dia, sent = [...MQ.q].filter(([, e]) => e.dia === dia);
+  const dif = (a, b) => [...a].filter(c => !b.includes(c)).join('');
+  const ch = sent.map(([, e]) => ({ u: e.u, on: dif(e.mk, e.was), off: dif(e.was, e.mk) }));
+  let d = null, err = null;
+  // Repetir la misma petición no hace daño: si el servidor está lleno o se corta la red, se prueba hasta 3 veces.
+  for (let i = 0; i < 3 && !d; i++) {
+    if (i) await new Promise(ok => setTimeout(ok, 1500 * i));
+    try { d = await api('adm_marcar', { dia, ch }); err = null; } catch (e) { err = e; if (e.message !== 'E_NET') break; }
+  }
+  MQ.busy = false;
+  // Lo que cambió mientras se guardaba se queda en la cola, comparado con lo que ya está guardado.
+  sent.forEach(([k, e]) => { const now = MQ.q.get(k); if (err || now === e || now.mk === e.mk) MQ.q.delete(k); else now.was = e.mk; });
+  if (!S.t) return;
+  if (err) { toast(t('mk_fail', { e: errText(err) })); if (V.view === 'marcas' || V.view === 'kid') load(V.view, true); }
+  else if (V.view === 'marcas' && V.data && V.data.dia === dia) {
+    d.list.forEach(x => mOver(x, dia)); V.data = d;
+    d.list.filter(x => x.g === V.mg).forEach(mPaint);
+  } else if (V.view === 'kid' || V.view === 'hoy') load(V.view, true);
+  if (MQ.q.size) { mStatus(); MQ.timer = setTimeout(mFlush, 300); }
+  else { mStatus(err ? '' : 'mk_saved'); setTimeout(() => { if (!MQ.q.size && !MQ.busy) mStatus(); }, 1800); }
+}
 
 // ---------- 2. Respuestas abiertas ----------
 const vAb = {
@@ -427,7 +527,7 @@ const vNinos = {
   get: () => api('adm_ninos'),
   draw: d => {
     main.innerHTML = tools(false, true) + `<h1 class="vh">${tt('kids_title')}</h1>
-      <div class="actions"><button class="btn pri" data-act="newkid">${ic('plus')}${tt('new_kid')}</button></div>
+      <div class="actions"><button class="btn pri" data-act="newkid">${ic('plus')}${tt('new_kid')}</button><button class="btn" data-act="go" data-v="marcas">${ic('check')}${tt('mk_btn')}</button></div>
       <input id="q" class="search" type="search" placeholder="${tt('search')}" value="${esc(V.q)}" autocomplete="off">
       <div id="rows">${ninoRows(d)}</div>`;
   }
@@ -446,21 +546,23 @@ function ninoRows(d) {
 const vKid = {
   get: () => api('adm_nino', { u: V.kid }),
   draw: k => {
+    k.days.forEach(d => { d.u = k.u; mOver(d, d.d); });
     const today = ymd();
     const days = k.days.map(d => {
-      const future = d.fecha > today && !d.visto && !d.ans.length;
+      const future = d.fecha > today && !d.visto && !d.ans.length && !d.mk;
       const chips = future ? `<span class="chip">${tt('closed_future')}</span>` :
-        `${d.of ? `<span class="chip ${d.done >= d.of ? 'ok' : ''}">${tt('q_of', { ok: d.ok, of: d.of })}</span>` : ''}${d.bonus ? `<span class="chip ok">${tt('bonus')}</span>` : ''}${d.dbl ? '<span class="chip gold">×2</span>' : ''}${d.late ? `<span class="chip">${tt('late')}</span>` : ''}${d.abierta && d.abierta.premio ? `<span class="chip gold">${ic('star')}</span>` : ''}<span class="chip">${tt('boletos_n', { n: d.t })}</span>`;
-      return `<details class="day" style="--c:${COL[d.d - 1]}"><summary><span class="dn">${d.d}</span><span class="dt">${esc(dname(d.d))}</span><span class="mut">${fdate(d.fecha)}</span><span class="sum">${chips}</span></summary>
-        <p>${d.visto ? tt('watched', { h: d.visto }) : tt('not_watched')}</p>
+        `${d.mk ? `<span class="chip ok">${tt('mk_tag')}</span>` : ''}${d.of && d.ans.length ? `<span class="chip ${d.done >= d.of ? 'ok' : ''}">${tt('q_of', { ok: d.ok, of: d.of })}</span>` : ''}${d.bonus ? `<span class="chip ok">${tt('bonus')}</span>` : ''}${d.dbl ? '<span class="chip gold">×2</span>' : ''}${d.late ? `<span class="chip">${tt('late')}</span>` : ''}${d.abierta && d.abierta.premio ? `<span class="chip gold">${ic('star')}</span>` : ''}<span class="chip">${tt('boletos_n', { n: d.t })}</span>`;
+      return `<details class="day" data-day="${d.d}" style="--c:${COL[d.d - 1]}"><summary><span class="dn">${d.d}</span><span class="dt">${esc(dname(d.d))}</span><span class="mut">${fdate(d.fecha)}</span><span class="sum">${chips}</span></summary>
+        ${mSteps(d, d.d, d.abierto)}${d.mk && d.by ? `<p class="mut">${tt('mk_by', { n: d.by })}</p>` : ''}
+        ${d.visto ? `<p>${tt('watched', { h: d.visto })}</p>` : d.mk ? '' : `<p>${tt('not_watched')}</p>`}
         ${d.ans.length ? `<ol class="qa">${d.ans.map(a => `<li><div class="q" dir="auto">${a.bonus ? `<span class="chip">${tt('bonus')}</span> ` : ''}${esc(a.q)}</div>
-          <div class="a ${a.ok ? 'ok' : 'no'}">${a.ok ? '✓' : '✗'} <span dir="auto">${esc(a.a)}</span></div>${a.ok ? '' : `<div class="mut" dir="auto">${tt('right_was', { a: a.right })}</div>`}</li>`).join('')}</ol>` : `<p class="mut">${tt('no_answers')}</p>`}
+          <div class="a ${a.ok ? 'ok' : 'no'}">${a.ok ? '✓' : '✗'} <span dir="auto">${esc(a.a)}</span></div>${a.ok ? '' : `<div class="mut" dir="auto">${tt('right_was', { a: a.right })}</div>`}</li>`).join('')}</ol>` : d.mk ? '' : `<p class="mut">${tt('no_answers')}</p>`}
         ${d.abierta ? `<p><b>${tt('open_q')}</b>${d.abierta.premio ? ' <span class="chip gold">' + tt('chosen1') + '</span>' : ''}</p><p class="oa" dir="auto">${esc(d.abierta.text)}</p>` : ''}
       </details>`;
     }).join('');
     main.innerHTML = `<button class="back" data-act="go" data-v="${V.from}">${ic('back', 'flip')}${tt('back')}</button>
       <article class="card kid"><h1>${esc(k.name)}</h1><p>${gtag(k.g)} ${testTag(k.test)}</p>
-        <div class="kpis"><div><b>${k.total}</b><span>${tt('tickets')}</span></div><div><b>${k.rank ?? '–'}</b><span>${tt('rank_lbl', { of: k.of })}</span></div><div><b>${k.days.filter(d => d.of && d.done >= d.of).length}/7</b><span>${tt('days_lbl')}</span></div></div>
+        <div class="kpis"><div><b>${k.total}</b><span>${tt('tickets')}</span></div><div><b>${k.rank ?? '–'}</b><span>${tt('rank_lbl', { of: k.of })}</span></div><div><b>${k.days.filter(d => d.fin).length}/7</b><span>${tt('days_lbl')}</span></div></div>
         <p class="mut" style="margin:12px 0 0;font-size:13px;font-weight:600">${tt('kid_login')}</p>
         <dl class="cred"><div><dt>${tt('user')}</dt><dd>${esc(k.u)}</dd></div>
           <div><dt>${tt('code')}</dt><dd><span id="kc">••••</span><button data-act="showcode" data-c="${esc(k.c)}">${tt('show')}</button></dd></div></dl>
@@ -472,6 +574,11 @@ const vKid = {
       </section>`;
   }
 };
+// Redibuja la ficha sin cerrar los días que están abiertos.
+function drawKeep() {
+  const open = [...main.querySelectorAll('details.day[open]')].map(e => e.dataset.day), y = scrollY;
+  redraw(); open.forEach(d => { const e = main.querySelector(`details.day[data-day="${d}"]`); if (e) e.open = true; }); scrollTo(0, y);
+}
 function kidForm(k) {
   const isNew = !k;
   k = k || { u: '', c: '', name: '', g: V.g === 'all' ? 'jovenes' : V.g, test: false };
@@ -569,7 +676,7 @@ const vMas = {
       <button class="btn bad" data-act="logout">${ic('out')}${tt('logout')}</button></div>`;
   }
 };
-const VIEWS = { hoy: vHoy, respuestas: vAb, boletos: vBol, sorteo: vSor, ninos: vNinos, kid: vKid, preguntas: vQ, revision: vRev, registro: vLog, mas: vMas };
+const VIEWS = { hoy: vHoy, marcas: vMar, respuestas: vAb, boletos: vBol, sorteo: vSor, ninos: vNinos, kid: vKid, preguntas: vQ, revision: vRev, registro: vLog, mas: vMas };
 
 // ---------- entrada ----------
 function login(msg) {
@@ -587,8 +694,8 @@ function login(msg) {
     } catch (e2) { $('#le').textContent = errText(e2); b.disabled = false; }
   };
 }
-function logout() { const tk = S.t; S.t = ''; S.name = ''; save(); if (tk) api('adm_logout', { t: tk }).catch(() => {}); login(); }
-const ROUTES = ['hoy', 'respuestas', 'boletos', 'sorteo', 'ninos', 'preguntas', 'revision', 'registro', 'mas'];
+async function logout() { await mFlush(); const tk = S.t; S.t = ''; S.name = ''; save(); if (tk) api('adm_logout', { t: tk }).catch(() => {}); login(); }
+const ROUTES = ['hoy', 'marcas', 'respuestas', 'boletos', 'sorteo', 'ninos', 'preguntas', 'revision', 'registro', 'mas'];
 const routeFromHash = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : ''; };
 
 // ---------- ventanas ----------
@@ -604,9 +711,11 @@ const ACT = {
   refresh: () => load(V.view),
   lang: () => { S.chosen = true; setLang(lang === 'he' ? 'es' : 'he'); frame(); if (!S.t) login(); else if (V.data) redraw(); else load(V.view); },
   logout: () => logout(),
-  day: el => { V.dia = +el.dataset.d; load(V.view); },
+  day: el => { mFlush(); V.dia = +el.dataset.d; load(V.view); },
   grp: el => { V.g = el.dataset.g; save(); redraw(); },
-  kid: el => { if (V.view !== 'kid') V.from = ['hoy', 'respuestas', 'boletos', 'ninos'].includes(V.view) ? V.view : 'ninos'; go('kid', { kid: el.dataset.u }); },
+  kid: el => { if (V.view !== 'kid') V.from = ['hoy', 'marcas', 'respuestas', 'boletos', 'ninos'].includes(V.view) ? V.view : 'ninos'; go('kid', { kid: el.dataset.u }); },
+  mark: el => mark(el),
+  mg: el => { V.mg = el.dataset.g; redraw(); },
   abf: el => { V.abf = el.dataset.f; redraw(); },
   star: async el => {
     el.disabled = true;
@@ -653,12 +762,12 @@ document.addEventListener('input', e => {
   if (e.target.id !== 'q') return;
   V.q = e.target.value;
   const box = $('#rows'); if (!box || !V.data) return;
-  box.innerHTML = V.view === 'boletos' ? bolRows(V.data) : ninoRows(V.data);
+  box.innerHTML = V.view === 'boletos' ? bolRows(V.data) : V.view === 'marcas' ? mRows(V.data) : ninoRows(V.data);
 });
 addEventListener('hashchange', () => { const r = routeFromHash(); if (S.t && r && r !== V.view) go(r); });
 // Hoy se actualiza solo cada minuto mientras la pantalla está abierta.
 setInterval(() => { if (S.t && V.view === 'hoy' && !document.hidden && dlg.hidden) load('hoy', true); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.t && V.view === 'hoy') load('hoy', true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) mFlush(); if (!document.hidden && S.t && V.view === 'hoy') load('hoy', true); });
 
 setLang(lang);
 if (S.t) go(routeFromHash() || 'hoy'); else login();
