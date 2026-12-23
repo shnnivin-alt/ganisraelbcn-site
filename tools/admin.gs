@@ -175,13 +175,15 @@ function admMarcas(p) {
 // p.ch = [{ u, on: 'vp', off: 'b' }]: varios niños en una sola petición.
 function admMarcar(p, m) {
   var dia = String(p.dia), ch = (p.ch || []).slice(0, 200), log = [];
+  // Lo lento (leer y calcular) va antes del candado, para no frenar a los niños que están respondiendo.
+  var X = admBase(), S = admSitioSets(X.list), by = {}, add = [], del = {};
   admLock(function () {
-    var X = admBase(), S = admSitioSets(X.list), by = {}, add = [], del = {};
+    forget('Marcas'); var ya = marcas();
     X.users.forEach(function (r) { by[norm(r.usuario)] = r; });
     ch.forEach(function (c) {
       var u = by[norm(c.u)]; if (!u) fail('E_NOUSER');
       if (!admAbierto(u.grupo, dia)) fail('E_FUTURO');
-      var k = norm(u.usuario) + '|' + dia, st = admSitio(X.T, S.vis, S.ans, k), was = admMk(X.T.mk[k]), on = String(c.on || ''), off = String(c.off || '');
+      var k = norm(u.usuario) + '|' + dia, st = admSitio(X.T, S.vis, S.ans, k), was = admMk(ya[k]), on = String(c.on || ''), off = String(c.off || '');
       var mk = admOrden(PASOS.map(function (s) {
         var l = s[0]; if (was.indexOf(l) >= 0) return off.indexOf(l) >= 0 ? '' : l;
         return on.indexOf(l) >= 0 && st.indexOf(l) < 0 ? l : '';
@@ -200,8 +202,9 @@ function admMarcar(p, m) {
       if (del[norm(r[s.col('usuario')]) + '|' + String(r[s.col('dia')]).trim() + '|' + norm(r[s.col('paso')])]) s.sh.deleteRow(i + 1);
     }
     if (add.length) s.sh.getRange(s.sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
-    admLog(m, 'marcar', ('D' + dia + ' · ' + log.join('; ')).slice(0, 500));
+    SpreadsheetApp.flush();
   });
+  if (log.length) admLog(m, 'marcar', ('D' + dia + ' · ' + log.join('; ')).slice(0, 500));
   forget('Marcas');
   return admMarcas({ dia: dia });
 }
