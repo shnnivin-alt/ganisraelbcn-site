@@ -1,5 +1,5 @@
 // Servidor del sitio del cuaderno (Google Apps Script, aplicación web, acceso: cualquier usuario).
-// Hojas: Usuarios, Dias, Preguntas, Config, Respuestas, Abiertas, Vistos (se crea sola), Extras (boletos del equipo).
+// Hojas: Usuarios, Dias, Preguntas, Config, Respuestas, Abiertas, Vistos (se crea sola), Extras (boletos del equipo), Marcas (lo que marcan los madrijim).
 var SS_ID = '1ixVihzgHHkM4TD4r1XNF4CiP2i425zZoHiI0TEPvzuI';
 var TZ = 'Europe/Madrid';
 
@@ -112,7 +112,7 @@ function tickets(list, users, c, open) {
     var ok = r.correcta === 'SI';
     if (m.main[r.id]) {
       x.done++; if (ok) x.ok++;
-      if (x.done === m.nm && !x.late) (fin[x.dia] = fin[x.dia] || []).push({ u: x.u, name: r.nombre, g: norm(r.grupo), h: String(r.fecha || '').slice(11, 16) });
+      if (x.done === m.nm && !x.late) (fin[x.dia] = fin[x.dia] || []).push({ u: x.u, name: r.nombre, g: norm(r.grupo), f: String(r.fecha || ''), h: String(r.fecha || '').slice(11, 16) });
       if (x.done === m.nm && x.ok === m.nm && !test[x.u] && !x.late) (first[x.dia] = first[x.dia] || []).push(x.u);
     }
     else if (m.bonus[r.id]) { x.bdone++; if (ok) x.bok++; }
@@ -128,6 +128,19 @@ function tickets(list, users, c, open) {
     if (x.late) t = Math.ceil(t * f);
     x.t = t; x.bon = bon; x.dbl = dbl; by[k] = x;
   });
+  // Marcas de los madrijim (niños sin móvil): preguntas = boletos_todas, bonus = + boletos_bonus. Sin doble premio y sin
+  // descuento por atraso. Si el niño también responde en el sitio, se queda con lo mejor de los dos, nunca con la suma.
+  var mk = marcas(), tall = +c.boletos_todas || 0, tbon = +c.boletos_bonus || 0;
+  Object.keys(mk).forEach(function (k) {
+    var q = mk[k]; if (!q.p && !q.b) return;
+    var gk = q.g + '|' + q.dia, x = by[k];
+    if (!x) x = by[k] = { u: q.u, dia: q.dia, m: meta[gk] || { main: {}, bonus: {}, nm: 0, nb: 0 }, ok: 0, done: 0, bok: 0, bdone: 0, t: 0 };
+    var solo = x.m.nm > 0 && x.done >= x.m.nm, extra = q.b && !x.bon ? tbon : 0;
+    x.t = Math.max(x.t + extra, q.p ? tall + (q.b || x.bon ? tbon : 0) : 0);
+    // En el orden de llegada cuenta la hora de la marca, si se hizo dentro de las fechas del día.
+    if (q.p && !solo && !(fechas[gk] && q.p.f.slice(0, 10) > fechas[gk])) (fin[q.dia] = fin[q.dia] || []).push({ u: q.u, name: q.name, g: q.g, f: q.p.f, h: q.p.f.slice(11, 16) });
+  });
+  Object.keys(fin).forEach(function (d) { fin[d] = fin[d].map(function (e, i) { return [e, i]; }).sort(function (a, b) { return a[0].f < b[0].f ? -1 : a[0].f > b[0].f ? 1 : a[1] - b[1]; }).map(function (e) { return e[0]; }); });
   // Pregunta abierta: premio = SI en la hoja Abiertas -> + boletos_abierta (no se multiplica)
   var ab = +c.boletos_abierta || 0;
   (open || []).forEach(function (r) {
@@ -141,7 +154,23 @@ function tickets(list, users, c, open) {
     var n = +String(r.boletos).replace(',', '.'); if (!r.usuario || !n) return;
     (ex[norm(r.usuario)] = ex[norm(r.usuario)] || []).push({ f: r.fecha, n: n, m: r.motivo || '' });
   });
-  return { by: by, first: first, fin: fin, N: N, ex: ex, fechas: fechas };
+  return { by: by, first: first, fin: fin, N: N, ex: ex, fechas: fechas, mk: mk };
+}
+// Hoja Marcas (fecha, usuario, nombre, grupo, dia, paso, madrij): una fila por marca; paso = video, preguntas o bonus.
+// Devuelve { 'usuario|dia': { u, name, g, dia, v, p, b } }, con { f: fecha, by: madrij } en cada paso marcado.
+function marcas() {
+  var out = {}, L = { video: 'v', preguntas: 'p', bonus: 'b' };
+  rows('Marcas', 'yyyy-MM-dd HH:mm').forEach(function (r) {
+    var s = L[norm(r.paso)], u = norm(r.usuario), k = u + '|' + r.dia; if (!s || !u) return;
+    var o = out[k] = out[k] || { u: u, name: r.nombre, g: norm(r.grupo), dia: String(r.dia) };
+    if (!o[s]) o[s] = { f: String(r.fecha || ''), by: r.madrij || '' };
+  });
+  return out;
+}
+// ¿Completó el día? Respondió todas las obligatorias en el sitio, o un madrij marcó sus preguntas.
+function completo(T, k) {
+  var x = T.by[k];
+  return !!(T.mk[k] && T.mk[k].p) || !!(x && x.m && x.m.nm && x.done >= x.m.nm);
 }
 function board(u, users, T) {
   var us = users.filter(function (r) { return norm(r.grupo) === norm(u.grupo) && norm(r.prueba) !== 'si'; });
@@ -172,6 +201,7 @@ function hoy(u, d, list, users, T) {
   var show = function (x) { return grp[x] === g && (!test[x] || x === me); }, seen = {}, order = [];
   rows('Vistos').forEach(function (r) { var x = norm(r.usuario); if (String(r.dia) === dia && show(x) && !seen[x]) { seen[x] = 1; order.push(x); } });
   list.forEach(function (r) { var x = norm(r.usuario); if (String(r.dia) === dia && show(x)) seen[x] = 1; });
+  Object.keys(T.mk).forEach(function (k) { var q = T.mk[k]; if (q.dia === dia && show(q.u)) seen[q.u] = 1; });
   var dbl = (T.first[dia] || []).slice(0, T.N), fin = (T.fin[dia] || []).filter(function (x) { return show(x.u); });
   var lista = fin.map(function (x, i) { return { n: i + 1, name: x.name, g: x.g, h: x.h, me: x.u === me, x2: dbl.indexOf(x.u) >= 0 }; });
   var mine = lista.filter(function (x) { return x.me; })[0], vi = order.indexOf(me);
@@ -185,7 +215,7 @@ function home(u, T, B, c) {
     var s = status(d, test), x = T.by[me + '|' + d.dia];
     return { d: +d.dia, fecha: d.fecha, st: s.st, k: s.open ? d.clave : '', t: x ? x.t : null,
       abre: sb && String(d.fecha) === sb.hasta.slice(0, 10) ? sb.hasta.slice(11, 16) : '6:00',
-      hecho: !!(x && x.m && x.m.nm && x.done >= x.m.nm), late: !!(x && x.late) };
+      hecho: completo(T, me + '|' + d.dia), late: !!(x && x.late) };
   });
   return { name: u.nombre, group: norm(u.grupo), total: B.tot[me] || 0, rank: i >= 0 ? B.b[i].rank : null, of: B.b.length,
     top: B.b.slice(0, 3), near: i >= 0 ? B.b.slice(Math.max(0, i - 2), i + 3) : [], board: B.b, days: days,

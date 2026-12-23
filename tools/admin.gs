@@ -7,7 +7,7 @@
 //
 // Hojas nuevas:
 //   Madrijim (usuario, clave, nombre, idioma, activo)  <- la llenamos a mano: idioma he/es, activo NO = sin acceso
-//   Sorteo, Registro                                    <- se crean solas
+//   Sorteo, Registro, Marcas                            <- se crean solas
 // Los errores se devuelven como códigos (E_...) y la página los traduce al hebreo o al español.
 
 var ADM_TTL = 21600; // 6 horas (el máximo de CacheService). Cada acción renueva la sesión.
@@ -85,7 +85,7 @@ function admDays() {
 }
 function admActivity(u) {
   var k = norm(u);
-  return ['Respuestas', 'Vistos', 'Abiertas', 'Extras'].some(function (n) { return rows(n).some(function (r) { return norm(r.usuario) === k; }); });
+  return ['Respuestas', 'Vistos', 'Abiertas', 'Extras', 'Marcas'].some(function (n) { return rows(n).some(function (r) { return norm(r.usuario) === k; }); });
 }
 
 // ---------- 1. Hoy ----------
@@ -99,14 +99,14 @@ function admHoy(p) {
     var us = X.users.filter(function (r) { return norm(r.grupo) === g && !test[norm(r.usuario)]; });
     var o = { total: us.length, vieron: 0, empezaron: 0, terminaron: 0, abiertas: 0, premiadas: 0, boletos: 0, faltan: [], llegada: [] };
     us.forEach(function (r) {
-      var k = norm(r.usuario), x = X.T.by[k + '|' + dia], fin = !!(x && x.m && x.m.nm && x.done >= x.m.nm);
-      if (vis[k] || ans[k]) o.vieron++;
-      if (ans[k]) o.empezaron++;
+      var k = norm(r.usuario), x = X.T.by[k + '|' + dia], q = X.T.mk[k + '|' + dia], fin = completo(X.T, k + '|' + dia);
+      if (vis[k] || ans[k] || q) o.vieron++;
+      if (ans[k] || fin) o.empezaron++;
       if (fin) o.terminaron++;
       if (ab[k]) o.abiertas++;
       if (ab[k] === 2) o.premiadas++;
       if (x) o.boletos += x.t;
-      if (!fin) o.faltan.push({ u: r.usuario, name: r.nombre, st: ans[k] ? 'empezo' : vis[k] ? 'vio' : 'nada', n: x ? x.done : 0, of: x && x.m ? x.m.nm : 0 });
+      if (!fin) o.faltan.push({ u: r.usuario, name: r.nombre, st: ans[k] ? 'empezo' : vis[k] || q ? 'vio' : 'nada', n: x ? x.done : 0, of: x && x.m ? x.m.nm : 0 });
     });
     // Orden de llegada: quién terminó las preguntas obligatorias, en el orden de la hoja Respuestas.
     var cnt = {};
@@ -115,15 +115,95 @@ function admHoy(p) {
       var k = norm(r.usuario), x = X.T.by[k + '|' + dia];
       if (test[k] || !x || !x.m || !x.m.main[r.id]) return;
       cnt[k] = (cnt[k] || 0) + 1;
-      if (cnt[k] === x.m.nm) o.llegada.push({ n: o.llegada.length + 1, u: r.usuario, name: r.nombre, h: String(r.fecha).slice(11, 16),
+      if (cnt[k] === x.m.nm) o.llegada.push({ u: r.usuario, name: r.nombre, f: String(r.fecha), h: String(r.fecha).slice(11, 16),
         ok: x.ok, of: x.m.nm, x2: dbl.indexOf(k) >= 0, late: !!x.late, t: x.t });
     });
+    // Y los que marcó un madrij, según la hora de la marca.
+    us.forEach(function (r) {
+      var k = norm(r.usuario), q = X.T.mk[k + '|' + dia], x = X.T.by[k + '|' + dia];
+      if (!q || !q.p || cnt[k] >= x.m.nm && x.m.nm) return;
+      o.llegada.push({ u: r.usuario, name: r.nombre, f: q.p.f, h: q.p.f.slice(11, 16), mk: q.p.by || '✓', t: x.t });
+    });
+    o.llegada = o.llegada.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return a[0].f < b[0].f ? -1 : a[0].f > b[0].f ? 1 : a[1] - b[1]; })
+      .map(function (e, i) { e[0].n = i + 1; delete e[0].f; return e[0]; });
     var ord = { empezo: 0, vio: 1, nada: 2 };
     o.faltan.sort(function (a, b) { return ord[a.st] - ord[b.st] || String(a.name).localeCompare(String(b.name)); });
     out[g] = o;
   });
   return { dia: +dia, hoy: admToday(), days: admDays(), g: out, max: +X.c.premiados_abierta || 10, N: X.T.N,
     quedan: Math.max(0, X.T.N - (X.T.first[dia] || []).length) };
+}
+
+// ---------- Marcas: niños sin móvil ----------
+// Tres pasos en orden: v (vio el vídeo), p (respondió las preguntas), b (respondió las bonus).
+// mk = lo que marcó un madrij; st = lo que el niño ya hizo en el sitio (no se puede marcar encima).
+var PASOS = [['v', 'video'], ['p', 'preguntas'], ['b', 'bonus']];
+function admSitio(T, vis, ans, k) {
+  var x = T.by[k], s = '';
+  if (vis[k] || ans[k]) s += 'v';
+  if (x && x.m && x.m.nm && x.done >= x.m.nm) s += 'p';
+  if (x && x.m && x.m.nb && x.bdone >= x.m.nb) s += 'b';
+  return s;
+}
+function admSitioSets(list) {
+  var vis = {}, ans = {};
+  rows('Vistos').forEach(function (r) { vis[norm(r.usuario) + '|' + r.dia] = 1; });
+  list.forEach(function (r) { ans[norm(r.usuario) + '|' + r.dia] = 1; });
+  return { vis: vis, ans: ans };
+}
+function admMk(q) { return PASOS.map(function (s) { return q && q[s[0]] ? s[0] : ''; }).join(''); }
+// Deja solo las marcas que respetan el orden: preguntas necesita vídeo, bonus necesita preguntas.
+function admOrden(mk, st) {
+  var has = function (s) { return mk.indexOf(s) >= 0 || st.indexOf(s) >= 0; };
+  if (!has('v')) mk = mk.replace('p', '');
+  if (!has('p')) mk = mk.replace('b', '');
+  return mk;
+}
+function admAbierto(g, dia) {
+  var d = groupDays(g).filter(function (r) { return String(r.dia) === String(dia); })[0];
+  return !!d && d.fecha <= now().day;
+}
+function admMarcas(p) {
+  var X = admBase(), dia = String(p.dia || admToday()), S = admSitioSets(X.list), ab = {};
+  GRUPOS.forEach(function (g) { ab[g] = admAbierto(g, dia); });
+  return { dia: +dia, hoy: admToday(), days: admDays(), abierto: ab, tall: +X.c.boletos_todas || 0, tbon: +X.c.boletos_bonus || 0,
+    list: X.users.map(function (r) {
+      var k = norm(r.usuario) + '|' + dia, x = X.T.by[k];
+      return { u: r.usuario, name: r.nombre, g: norm(r.grupo), test: isTest(r), mk: admMk(X.T.mk[k]), st: admSitio(X.T, S.vis, S.ans, k), t: x ? x.t : 0 };
+    }) };
+}
+// p.ch = [{ u, on: 'vp', off: 'b' }]: varios niños en una sola petición.
+function admMarcar(p, m) {
+  var dia = String(p.dia), ch = (p.ch || []).slice(0, 200), log = [];
+  admLock(function () {
+    var X = admBase(), S = admSitioSets(X.list), by = {}, add = [], del = {};
+    X.users.forEach(function (r) { by[norm(r.usuario)] = r; });
+    ch.forEach(function (c) {
+      var u = by[norm(c.u)]; if (!u) fail('E_NOUSER');
+      if (!admAbierto(u.grupo, dia)) fail('E_FUTURO');
+      var k = norm(u.usuario) + '|' + dia, st = admSitio(X.T, S.vis, S.ans, k), was = admMk(X.T.mk[k]), on = String(c.on || ''), off = String(c.off || '');
+      var mk = admOrden(PASOS.map(function (s) {
+        var l = s[0]; if (was.indexOf(l) >= 0) return off.indexOf(l) >= 0 ? '' : l;
+        return on.indexOf(l) >= 0 && st.indexOf(l) < 0 ? l : '';
+      }).join(''), st), txt = '';
+      PASOS.forEach(function (s) {
+        var a = was.indexOf(s[0]) >= 0, b = mk.indexOf(s[0]) >= 0; if (a === b) return;
+        if (b) add.push([new Date(), u.usuario, u.nombre, norm(u.grupo), +dia, s[1], m.nombre || m.usuario]); else del[k + '|' + s[1]] = 1;
+        txt += (b ? ' +' : ' −') + s[1];
+      });
+      if (txt) log.push(u.nombre + txt);
+    });
+    if (!log.length) return;
+    var s = admSheet('Marcas', ['fecha', 'usuario', 'nombre', 'grupo', 'dia', 'paso', 'madrij']);
+    for (var i = s.v.length - 1; i >= 1; i--) {
+      var r = s.v[i];
+      if (del[norm(r[s.col('usuario')]) + '|' + String(r[s.col('dia')]).trim() + '|' + norm(r[s.col('paso')])]) s.sh.deleteRow(i + 1);
+    }
+    if (add.length) s.sh.getRange(s.sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
+    admLog(m, 'marcar', ('D' + dia + ' · ' + log.join('; ')).slice(0, 500));
+  });
+  forget('Marcas');
+  return admMarcas({ dia: dia });
 }
 
 // ---------- 2. Respuestas abiertas ----------
@@ -263,7 +343,7 @@ function admPreguntas(p) {
 // ---------- 5 y 6. Niños: lista, ficha, añadir, cambiar, borrar ----------
 function admNinos() {
   var s = admSheet('Usuarios'), X = admBase(), tot = admTot(X.T), done = {}, out = [];
-  Object.keys(X.T.by).forEach(function (k) { var x = X.T.by[k]; if (x.m && x.m.nm && x.done >= x.m.nm) done[x.u] = (done[x.u] || 0) + 1; });
+  Object.keys(X.T.by).forEach(function (k) { var x = X.T.by[k]; if (completo(X.T, k)) done[x.u] = (done[x.u] || 0) + 1; });
   for (var i = 1; i < s.v.length; i++) {
     var r = s.v[i], u = String(r[s.col('usuario')]).trim(); if (!u) continue;
     out.push({ row: i + 1, u: u, c: String(r[s.col('codigo')]).trim(), name: String(r[s.col('nombre')]).trim(), g: norm(r[s.col('grupo')]),
@@ -281,15 +361,16 @@ function admNino(p) {
   var vis = {};
   var vs = admSheet('Vistos');
   if (vs) vs.v.slice(1).forEach(function (r) { if (norm(r[vs.col('usuario')]) === k && !vis[String(r[vs.col('dia')])]) vis[String(r[vs.col('dia')])] = admTxt(r[vs.col('fecha')]); });
+  var S = admSitioSets(X.list);
   var days = groupDays(g).map(function (d) {
-    var dia = String(d.dia), x = X.T.by[k + '|' + dia];
+    var dia = String(d.dia), kd = k + '|' + dia, x = X.T.by[kd], q = X.T.mk[kd] || {}, who = q.b || q.p || q.v;
     var ans = X.list.filter(function (r) { return norm(r.usuario) === k && String(r.dia) === dia; }).map(function (r) {
       var q = qs[r.id] || {}, L = String(r.eleccion).toLowerCase(), R = String(q.correcta || '').toLowerCase();
       return { id: r.id, bonus: norm(q.tipo) === 'bonus', q: q.pregunta || r.id, a: q[L] || r.eleccion, ok: r.correcta === 'SI', right: q[R] || '', h: String(r.fecha).slice(11, 16) };
     });
     var ab = X.open.filter(function (r) { return norm(r.usuario) === k && String(r.dia) === dia; })[0];
     return { d: +d.dia, fecha: d.fecha, visto: vis[dia] ? (vis[dia].slice(11, 16) || '✓') : '', ans: ans, t: x ? x.t : 0, ok: x ? x.ok || 0 : 0,
-      of: x && x.m ? x.m.nm : 0, done: x ? x.done || 0 : 0, bonus: !!(x && x.bon), dbl: !!(x && x.dbl), late: !!(x && x.late),
+      of: x && x.m ? x.m.nm : 0, done: x ? x.done || 0 : 0, bonus: !!(x && x.bon) || !!q.b, fin: completo(X.T, kd), mk: admMk(q), st: admSitio(X.T, S.vis, S.ans, kd), by: who ? who.by : '', abierto: d.fecha <= now().day, dbl: !!(x && x.dbl), late: !!(x && x.late),
       abierta: ab ? { text: ab.respuesta, premio: norm(ab.premio) === 'si' } : null };
   });
   var extras = [], es = admSheet('Extras');
@@ -398,7 +479,7 @@ function admRegistro() {
 }
 
 var ADM = {
-  adm_logout: admLogout, adm_hoy: admHoy, adm_abiertas: admAbiertas, adm_premio: admPremio,
+  adm_logout: admLogout, adm_hoy: admHoy, adm_marcas: admMarcas, adm_marcar: admMarcar, adm_abiertas: admAbiertas, adm_premio: admPremio,
   adm_boletos: admBoletos, adm_extra: admExtra, adm_extra_borrar: admExtraBorrar,
   adm_sorteo_info: admSorteoInfo, adm_sorteo: admSorteo, adm_sorteo_anular: admSorteoAnular,
   adm_preguntas: admPreguntas, adm_ninos: admNinos, adm_nino: admNino, adm_guardar: admGuardar, adm_borrar: admBorrar,
