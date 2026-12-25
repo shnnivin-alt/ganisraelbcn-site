@@ -9,7 +9,7 @@ const NAMES=['Tefilá','Torá','Kashrut','Shabat','Brajot','Kibud Av vaEm','Ahav
 const SUBS={1:'Tu línea directa con Hashem',3:'Eres lo que comes'};
 /* Vídeos: ID de YouTube (lo que va después de "v=" o de "youtu.be/"). Vacío = "llega pronto". */
 const VIDEO={
- jovenes:{1:'ODvUOTSuy_M',2:'EJtiC7hWCgA',3:'NmuD9OwKyMU',4:'5Klyea4fakQ',5:'',6:'',7:''},
- mayores:{1:'fU838ZpfFco',2:'VnRzFRho9FA',3:'YDFEwVsWnRw',4:'0y3po_EIQ9w',5:'63aATsQV4bI',6:'XZ2Z60eJgw4',7:''}};
+ jovenes:{1:'ODvUOTSuy_M',2:'EJtiC7hWCgA',3:'NmuD9OwKyMU',4:'5Klyea4fakQ',5:'7D4ISlw5M04',6:'',7:''},
+ mayores:{1:'fU838ZpfFco',2:'VnRzFRho9FA',3:'YDFEwVsWnRw',4:'0y3po_EIQ9w',5:'_VcsXd5ee10',6:'XZ2Z60eJgw4',7:''}};
 /* Servidor (Google Apps Script) */
 const API='https://script.google.com/macros/s/AKfycbx_b1EPmzeC6W3hgHivLCOGGtW-UjLdgqBOBxPboRs8oFovhawGXFdqWAnHV3Vk120k/exec';
