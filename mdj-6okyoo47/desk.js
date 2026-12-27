@@ -35,9 +35,18 @@ he: {
   vis_neg: 'כשמורידים כרטיסים, רק הילד רואה.',
   save: 'שמירה', added: 'נוספו כרטיסים ל־{n} ילדים', add_for: 'כרטיסים ל־{n} ילדים', add_for1: 'כרטיסים ל{name}', minus_hint: 'מספר שלילי מוריד כרטיסים.',
   sor_title: 'הגרלה', sor_hint: 'כל כרטיס הוא עוד סיכוי. ככל שיש לילד יותר כרטיסים, הסיכוי שלו גדול יותר.',
-  prize: 'הפרס (לא חובה)', excl: 'בלי מי שכבר זכה', part: '{n} משתתפים · {t} כרטיסים', go_draw: 'להגריל!', drawing: 'מגרילים…',
-  chance: '{t} כרטיסים מתוך {of} · סיכוי של {p}%', winners: 'הזוכים עד עכשיו', void: 'ביטול', unvoid: 'להחזיר', no_winners: 'עוד לא הוגרל אף אחד.',
-  void_q: 'לבטל את הזכייה של {name}? למשל אם הוא לא נמצא. אחר כך אפשר להגריל שוב.', ready: 'מוכנים?',
+  open_stage: 'פתיחת מסך ההגרלה', stage_hint: 'המסך נפתח בספרדית ומתאים להקרנה לילדים.', rehearse: 'הגרלת ניסיון', rehearse_hint: 'בניסיון שום זכייה לא נשמרת.',
+  prizes: 'הפרסים', add_prize: 'הוספת פרס', no_prizes: 'מוסיפים כאן את הפרסים, ואז אפשר להתחיל להגריל.', edit_prize: 'עריכת פרס', prize_name: 'שם הפרס',
+  prize_hint: 'הילדים רואים את השם על המסך, ולכן כותבים אותו בספרדית. אפשר להוסיף כמה פרסים בבת אחת, כל אחד בשורה. כמה יחידות? כותבים למשל \u20663 x Gorra\u2069.',
+  qty: 'כמה יחידות', for_who: 'מי משתתף', left_of: 'נשארו {n} מתוך {of}', left_of1: 'נשאר 1 מתוך {of}', all_given: 'חולק', draw1: 'להגריל', up: 'להזיז למעלה', down: 'להזיז למטה',
+  del_prize_q: 'למחוק את הפרס {name}? אם כבר יש לו זוכים, הם נשארים ברשימה.',
+  who_plays: 'המשתתפים', excl: 'כל ילד זוכה פעם אחת לכל היותר', part: '{n} משתתפים · {t} כרטיסים', chance_list: 'הסיכוי של כל ילד בהגרלה הבאה',
+  zero_list: 'בלי כרטיסים, ולכן לא משתתפים', ab_warn: 'עוד לא נבחרו תשובות פתוחות: {list}. תשובה שנבחרת נותנת כרטיס, ולכן כדאי לבחור לפני ההגרלה.', ab_go: 'לבחירת התשובות',
+  top_kids: 'הכי הרבה כרטיסים', sor_at: 'נכון ל־{h}. מסך ההגרלה סופר שוב את הכרטיסים ברגע שפותחים אותו ובכל הגרלה, ולכן הילדים יכולים להמשיך לענות עד אז.',
+  order_hint: 'המסך מגריל מהפרס האחרון ברשימה ומסיים בפרס הראשון.',
+  winners: 'הזוכים עד עכשיו', absent: 'לא נמצא', void: 'ביטול', unvoid: 'להחזיר', st_ausente: 'לא נמצא', st_anulado: 'בוטל', no_winners: 'עוד לא הוגרל אף אחד.',
+  absent_q: '{name} לא נמצא? הפרס חוזר להגרלה, והילד לא ישתתף יותר.', void_q: 'לבטל את הזכייה של {name}? הפרס חוזר להגרלה, והילד ממשיך להשתתף.', unvoid_q: 'להחזיר את הזכייה של {name}?',
+  copy_win: 'העתקת הזוכים', copied_win: 'רשימת הזוכים הועתקה',
   kids_title: 'ילדים', new_kid: 'ילד חדש', code: 'קוד', name: 'שם מלא', group: 'קבוצה',
   is_test: 'משתמש בדיקה: נכנס בכל שעה ולא מופיע בטבלאות', gen: 'קוד חדש', edit: 'עריכה', del: 'מחיקה',
   del_q: 'למחוק את {name}? הוא לא יוכל להיכנס יותר ולא יופיע בטבלאות. התשובות שלו נשארות בגיליון.',
@@ -68,7 +77,7 @@ he: {
   r_madrijim_ok: '{n} מדריכים עם גישה לדסק', r_madrijim_warn: 'רק {n} מדריך עם גישה לדסק',
   r_video_ok: 'לכל 14 הסרטונים יש מזהה YouTube', r_video_warn: 'חסרים {n} סרטונים: {list}',
   a_login: 'נכנס לדסק', a_premio_abierta: 'בחר תשובה פתוחה', a_quitar_premio: 'ביטל בחירה של תשובה', a_boletos_equipo: 'הוסיף כרטיסים',
-  a_borrar_boletos: 'מחק כרטיסים', a_sorteo: 'הגריל', a_anular_sorteo: 'ביטל זכייה', a_nuevo_nino: 'הוסיף ילד', a_cambiar_nino: 'שינה פרטי ילד', a_borrar_nino: 'מחק ילד',
+  a_borrar_boletos: 'מחק כרטיסים', a_sorteo: 'הגריל', a_anular_sorteo: 'ביטל זכייה', a_ausente: 'סימן שהזוכה לא נמצא', a_restaurar_sorteo: 'החזיר זכייה', a_premios: 'עדכן את רשימת הפרסים', a_nuevo_nino: 'הוסיף ילד', a_cambiar_nino: 'שינה פרטי ילד', a_borrar_nino: 'מחק ילד',
   mk_title: 'סימון לילדים בלי טלפון', mk_btn: 'סימון לילדים בלי טלפון',
   mk_hint: 'מסמנים לפי הסדר: סרטון, שאלות, בונוס. השאלות נותנות {p} כרטיסים, והבונוס עוד {b}. נשמר לבד.',
   mk_v: 'סרטון', mk_p: 'שאלות', mk_b: 'בונוס', mk_site: 'באתר', mk_site_l: 'כבר נעשה באתר', mk_legend: 'מה שהילד כבר עשה באתר מופיע עם מנעול, ואי אפשר לשנות אותו.',
@@ -81,7 +90,7 @@ he: {
   E_NUM: 'מספר הכרטיסים לא תקין', E_MOTIVO: 'צריך לכתוב סיבה', E_NOUSER: 'הילד לא נמצא',
   E_USUARIO: 'שם משתמש לא תקין: 2 עד 30 אותיות באנגלית קטנות, ספרות, נקודה או מקף', E_CODIGO: 'קוד לא תקין', E_NOMBRE: 'צריך שם',
   E_GRUPO: 'צריך לבחור קבוצה', E_DUP: 'שם המשתמש הזה כבר קיים', E_RENAME: 'אי אפשר לשנות שם משתמש של ילד שכבר התחיל, כי הפעילות שלו רשומה על השם הזה.',
-  E_REGROUP: 'אי אפשר להעביר לקבוצה אחרת ילד שכבר התחיל.', E_NOPART: 'אין משתתפים עם כרטיסים', E_SHEET: 'חסרה עמודה בגיליון',
+  E_REGROUP: 'אי אפשר להעביר לקבוצה אחרת ילד שכבר התחיל.', E_NOPART: 'לא נשארו משתתפים עם כרטיסים', E_PREMIO: 'הפרס הזה כבר לא ברשימה. מרעננים את הדף.', E_AGOTADO: 'לא נשארו יחידות מהפרס הזה', E_PNOMBRE: 'חסר שם לפרס', E_CANT: 'כמות לא תקינה: 1 עד 200', E_SHEET: 'חסרה עמודה בגיליון',
   E_NET: 'אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.', E_ACTION: 'פעולה לא מוכרת', E_NOAPI: 'עוד לא הוגדרה כתובת השרת (API_ADM).'
 },
 es: {
@@ -107,9 +116,18 @@ es: {
   vis_neg: 'Cuando se quitan boletos, solo lo ve el niño.',
   save: 'Guardar', added: 'Boletos añadidos a {n} niños', add_for: 'Boletos para {n} niños', add_for1: 'Boletos para {name}', minus_hint: 'Un número negativo quita boletos.',
   sor_title: 'Sorteo', sor_hint: 'Cada boleto es una oportunidad más: quien tiene más boletos tiene más posibilidades.',
-  prize: 'Premio (opcional)', excl: 'Sin los que ya ganaron', part: '{n} participantes · {t} boletos', go_draw: '¡Sortear!', drawing: 'Sorteando…',
-  chance: '{t} boletos de {of} · {p}% de posibilidades', winners: 'Ganadores hasta ahora', void: 'Anular', unvoid: 'Restaurar', no_winners: 'Todavía no hay ganadores.',
-  void_q: '¿Anular el premio de {name}? Por ejemplo, si no está. Luego se puede sortear otra vez.', ready: '¿Listos?',
+  open_stage: 'Abrir la pantalla del sorteo', stage_hint: 'La pantalla está pensada para proyectarla delante de los niños.', rehearse: 'Sorteo de prueba', rehearse_hint: 'En la prueba no se guarda ningún ganador.',
+  prizes: 'Premios', add_prize: 'Añadir premio', no_prizes: 'Añade aquí los premios y ya se puede empezar a sortear.', edit_prize: 'Editar premio', prize_name: 'Nombre del premio',
+  prize_hint: 'Los niños ven el nombre en la pantalla. Se pueden añadir varios a la vez, uno por línea. Para varias unidades, por ejemplo: 3 x Gorra.',
+  qty: 'Cuántas unidades', for_who: 'Quién participa', left_of: 'quedan {n} de {of}', left_of1: 'queda 1 de {of}', all_given: 'Entregado', draw1: 'Sortear', up: 'Subir', down: 'Bajar',
+  del_prize_q: '¿Borrar el premio {name}? Si ya tiene ganadores, se quedan en la lista.',
+  who_plays: 'Participantes', excl: 'Cada niño gana como mucho una vez', part: '{n} participantes · {t} boletos', chance_list: 'Posibilidades de cada niño en el próximo sorteo',
+  zero_list: 'Sin boletos: no participan', ab_warn: 'Todavía no se eligieron respuestas abiertas: {list}. Cada respuesta elegida da un boleto, así que conviene elegirlas antes del sorteo.', ab_go: 'Elegir respuestas',
+  top_kids: 'Los que más boletos tienen', sor_at: 'Datos de las {h}. La pantalla del sorteo vuelve a contar los boletos al abrirla y en cada sorteo, así que los niños pueden seguir respondiendo hasta entonces.',
+  order_hint: 'La pantalla empieza por el último premio de la lista y termina con el primero.',
+  winners: 'Ganadores hasta ahora', absent: 'No está', void: 'Anular', unvoid: 'Restaurar', st_ausente: 'no estaba', st_anulado: 'anulado', no_winners: 'Todavía no hay ganadores.',
+  absent_q: '¿{name} no está? El premio vuelve al sorteo y ya no participa.', void_q: '¿Anular el premio de {name}? El premio vuelve al sorteo y sigue participando.', unvoid_q: '¿Restaurar el premio de {name}?',
+  copy_win: 'Copiar los ganadores', copied_win: 'Lista de ganadores copiada',
   kids_title: 'Niños', new_kid: 'Niño nuevo', code: 'Código', name: 'Nombre completo', group: 'Grupo',
   is_test: 'Usuario de prueba: entra a cualquier hora y no sale en las tablas', gen: 'Nuevo código', edit: 'Editar', del: 'Borrar',
   del_q: '¿Borrar a {name}? Ya no podrá entrar y no saldrá en las tablas. Sus respuestas se quedan en la hoja.',
@@ -140,7 +158,7 @@ es: {
   r_madrijim_ok: '{n} madrijim con acceso al escritorio', r_madrijim_warn: 'Solo {n} madrij con acceso al escritorio',
   r_video_ok: 'Los 14 vídeos tienen ID de YouTube', r_video_warn: 'Faltan {n} vídeos: {list}',
   a_login: 'entró al escritorio', a_premio_abierta: 'eligió una respuesta abierta', a_quitar_premio: 'quitó una elección', a_boletos_equipo: 'añadió boletos',
-  a_borrar_boletos: 'borró boletos', a_sorteo: 'sorteó', a_anular_sorteo: 'anuló un premio', a_nuevo_nino: 'añadió un niño', a_cambiar_nino: 'cambió datos de un niño', a_borrar_nino: 'borró un niño',
+  a_borrar_boletos: 'borró boletos', a_sorteo: 'sorteó', a_anular_sorteo: 'anuló un premio', a_ausente: 'marcó que el ganador no estaba', a_restaurar_sorteo: 'restauró un premio', a_premios: 'cambió la lista de premios', a_nuevo_nino: 'añadió un niño', a_cambiar_nino: 'cambió datos de un niño', a_borrar_nino: 'borró un niño',
   mk_title: 'Marcar a los niños sin móvil', mk_btn: 'Marcar a los niños sin móvil',
   mk_hint: 'Se marca en orden: vídeo, preguntas, bonus. Las preguntas dan {p} boletos y el bonus {b} más. Se guarda solo.',
   mk_v: 'Vídeo', mk_p: 'Preguntas', mk_b: 'Bonus', mk_site: 'en el sitio', mk_site_l: 'ya hecho en el sitio', mk_legend: 'Lo que el niño ya hizo en el sitio sale con un candado y no se puede cambiar.',
@@ -153,7 +171,7 @@ es: {
   E_NUM: 'Número de boletos no válido', E_MOTIVO: 'Escribe un motivo', E_NOUSER: 'No se encontró al niño',
   E_USUARIO: 'Usuario no válido: de 2 a 30 letras minúsculas, números, punto o guion', E_CODIGO: 'Código no válido', E_NOMBRE: 'Falta el nombre',
   E_GRUPO: 'Elige un grupo', E_DUP: 'Ese usuario ya existe', E_RENAME: 'No se puede cambiar el usuario de un niño que ya empezó: su actividad está guardada con ese usuario.',
-  E_REGROUP: 'No se puede cambiar de grupo a un niño que ya empezó.', E_NOPART: 'No hay participantes con boletos', E_SHEET: 'Falta una columna en la hoja',
+  E_REGROUP: 'No se puede cambiar de grupo a un niño que ya empezó.', E_NOPART: 'No quedan participantes con boletos', E_PREMIO: 'Ese premio ya no está en la lista. Actualiza la página.', E_AGOTADO: 'De este premio ya no quedan unidades', E_PNOMBRE: 'Falta el nombre del premio', E_CANT: 'Cantidad no válida: de 1 a 200', E_SHEET: 'Falta una columna en la hoja',
   E_NET: 'No hay conexión con el servidor. Revisa internet y prueba otra vez.', E_ACTION: 'Acción desconocida', E_NOAPI: 'Todavía no está configurada la dirección del servidor (API_ADM).'
 }};
 
@@ -162,8 +180,8 @@ const store = { get() { try { return JSON.parse(localStorage.getItem(LSK) || '{}
   set(o) { try { localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} } };
 let S = store.get();
 let lang = S.lang === 'es' ? 'es' : 'he';
-const V = { view: 'hoy', dia: null, days: [], g: S.g || 'all', kid: null, from: 'ninos', sel: null, q: '', abf: 'all', qhard: false, sg: 'jovenes', mg: 'jovenes', data: null, seq: 0, at: '' };
-const save = () => store.set({ t: S.t, name: S.name, lang, g: V.g, chosen: S.chosen });
+const V = { view: 'hoy', dia: null, days: [], g: S.g || 'all', kid: null, from: 'ninos', sel: null, q: '', abf: 'all', qhard: false, mg: 'jovenes', data: null, seq: 0, at: '' };
+const save = () => store.set({ t: S.t, name: S.name, lang, g: V.g, chosen: S.chosen, excl: S.excl, mute: S.mute });
 
 const $ = s => document.querySelector(s);
 const main = $('#main'), top = $('#top'), nav = $('#nav'), dlg = $('#dlg');
@@ -191,6 +209,12 @@ const IC = {
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   gift: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6v3H9z"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  snd: '<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
   quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/>',
@@ -462,65 +486,304 @@ function addDialog(us, after, name) {
     catch (e) { $('#xe').textContent = errText(e); b.disabled = false; }
   };
 }
-async function copyTable() {
+function copyTable() {
   const d = V.data, head = ['grupo', 'nombre', 'usuario', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'equipo', 'total'];
   const rows = d.list.filter(x => !x.test).sort((a, b) => a.g.localeCompare(b.g) || b.t - a.t)
     .map(x => [x.g, x.name, x.u].concat([1, 2, 3, 4, 5, 6, 7].map(i => x.d[i] ?? '')).concat([x.ex || '', x.t]));
-  const txt = [head].concat(rows).map(r => r.join('\t')).join('\n');
-  try { await navigator.clipboard.writeText(txt); toast(t('copied')); }
+  copyText([head].concat(rows).map(r => r.join('\t')).join('\n'), t('copied'));
+}
+async function copyText(txt, msg) {
+  try { await navigator.clipboard.writeText(txt); toast(msg); }
   catch (e) {
     dlg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h2>${tt('copy_manual')}</h2><label class="f"><textarea id="ct" rows="10" dir="ltr" readonly>${esc(txt)}</textarea></label><div class="foot"><button class="btn" data-act="close">${tt('cancel')}</button></div></div>`;
     openDlg(); $('#ct').select();
   }
 }
 
-// ---------- sorteo ----------
+// ---------- sorteo: el panel del madrij ----------
+const exclOn = () => S.excl !== false;
+const sorMerge = r => { ['gan', 'prem', 'rev', 'part', 'cero'].forEach(k => { if (r[k] !== undefined) V.data[k] = r[k]; }); };
+// Se sortea del último premio de la lista al primero, como en el cartel: el 1.er premio es el final.
+const lastWith = l => { for (let k = l.length - 1; k >= 0; k--) if (l[k].left > 0) return k; return -1; };
+const firstPrize = () => { const k = lastWith(V.data.prem); return k < 0 ? V.data.prem.length - 1 : k; };
+// Los 5 con más boletos de todo el campamento. Si hay empate en el quinto puesto, salen todos los empatados.
+function topKids(d) {
+  const l = d.part.slice().sort((a, b) => b.t - a.t || a.name.localeCompare(b.name)), min = l[4] ? l[4].t : 0;
+  return l.filter(x => x.t >= min).map(x => Object.assign({ n: 1 + l.filter(y => y.t > x.t).length }, x));
+}
+// Quién participa en un premio, con las mismas reglas que el servidor (admSorteo). El que decide es el servidor.
+function sorPool(d, pr) {
+  const out = new Set();
+  d.gan.forEach(w => { if (w.st === 'ausente' || (!w.st && (exclOn() || (pr && w.pid === pr.id)))) out.add(w.u.toLowerCase()); });
+  return d.part.filter(x => (!pr || pr.g === 'todos' || x.g === pr.g) && !out.has(x.u.toLowerCase()));
+}
+const sumT = l => l.reduce((a, x) => a + x.t, 0);
+const nf = n => String(Math.round(n * 10) / 10);
+const ptag = g => g === 'todos' ? `<span class="chip">${tt('vis_todos')}</span>` : gtag(g);
 const vSor = {
-  get: () => api('adm_sorteo_info', { g: V.sg }),
+  get: () => api('adm_sorteo_info'),
   draw: d => {
-    const tot = d.part.reduce((a, x) => a + x.t, 0);
+    const any = d.prem.some(x => x.left > 0), ok = d.gan.filter(x => !x.st).length;
+    const days = GR.map(g => [g, d.ab.filter(x => x.g === g).map(x => x.d).sort()]).filter(x => x[1].length);
     main.innerHTML = `<button class="back" data-act="go" data-v="boletos">${ic('back', 'flip')}${tt('bol_title')}</button>
-      <div class="tools"><div class="seg" role="group">${GR.map(g => `<button data-act="sg" data-g="${g}" aria-pressed="${V.sg === g}">${tt('g_' + g)}</button>`).join('')}</div></div>
-      <article class="card stage"><p class="hint">${tt('sor_hint')}</p>
-        <div class="drum" id="drum" aria-live="polite">${tt('ready')}</div>
-        <label>${tt('prize')}<input type="text" id="prize" maxlength="80" autocomplete="off"></label>
-        <label class="chk"><input type="checkbox" id="excl" checked>${tt('excl')}</label>
-        <p class="hint">${tt('part', { n: d.part.length, t: tot })}</p>
-        <button class="go" data-act="draw" ${d.part.length ? '' : 'disabled'}>${tt('go_draw')}</button>
-      </article>
-      <section class="card"><h2>${tt('winners')}</h2>
-        ${d.gan.length ? `<ol class="list wl">${d.gan.map(x => `<li class="${x.anulado ? 'void' : ''}"><span class="who"><b>${esc(x.name)}</b><small>${esc(x.premio || '')}${x.premio ? ' · ' : ''}${tt('boletos_n', { n: x.t })} · ${esc(x.by)} · ${esc(fdt(x.f))}</small></span>
-          <button class="btn sm" data-act="void" data-row="${x.row}" data-u="${esc(x.u)}" data-name="${esc(x.name)}" data-on="${x.anulado ? 0 : 1}">${tt(x.anulado ? 'unvoid' : 'void')}</button></li>`).join('')}</ol>` : `<p class="empty">${tt('no_winners')}</p>`}
+      <section class="card stage-in"><h1>${tt('sor_title')}</h1><p>${tt('sor_hint')}</p>
+        <button class="go" data-act="stage" ${any ? '' : 'disabled'}>${tt('open_stage')}</button>
+        <p class="sm">${tt('stage_hint')}</p>
+        <button class="ghost" data-act="stage" data-test="1" ${d.prem.length ? '' : 'disabled'}>${tt('rehearse')}</button><p class="sm">${tt('rehearse_hint')}</p></section>
+      ${days.length ? `<section class="card warn"><p>${tt('ab_warn', { list: days.map(([g, l]) => t('g_' + g) + ' ' + l.map(n => t('day', { n })).join(', ')).join(' · ') })}</p>
+        <button class="btn sm" data-act="absel" data-d="${days[0][1][0]}">${tt('ab_go')}</button></section>` : ''}
+      <section class="card"><div class="ph"><h2>${tt('prizes')}</h2><button class="btn sm pri" data-act="prizeadd">${ic('plus')}${tt('add_prize')}</button></div>
+        ${d.prem.length ? `<ol class="pl">${d.prem.map((x, i) => `<li class="${x.left ? '' : 'done'}"><span class="pn">${i + 1}</span>
+          <span class="who"><b dir="auto">${esc(x.p)}</b><small>${ptag(x.g)} ${x.left && x.n > 1 ? tt(x.left === 1 ? 'left_of1' : 'left_of', { n: x.left, of: x.n }) : ''}</small></span>
+          ${x.left ? `<button class="btn sm gold" data-act="stage" data-i="${i}">${tt('draw1')}</button>` : `<span class="chip ok">✓ ${tt('all_given')}</span>`}
+          <button class="ib ed" data-act="prizeedit" data-i="${i}" aria-label="${tt('edit_prize')}: ${esc(x.p)}">${ic('edit')}</button></li>`).join('')}</ol><p class="hint">${tt('order_hint')}</p>` : `<p class="empty">${tt('no_prizes')}</p>`}
+      </section>
+      <section class="card"><h2>${tt('top_kids')}</h2><ol class="list topl">${topKids(d).map(x => `<li><button class="row" data-act="kid" data-u="${esc(x.u)}"><span class="n ${x.n === 1 ? 'top' : ''}">${x.n}</span><span class="nm">${esc(x.name)}</span>${gtag(x.g)}<b>${nf(x.t)}</b></button></li>`).join('')}</ol>
+        <p class="hint">${tt('sor_at', { h: V.at })}</p></section>
+      <section class="card"><h2>${tt('who_plays')}</h2>
+        <button class="sw" role="switch" aria-checked="${exclOn()}" data-act="excl"><i></i><span>${tt('excl')}</span></button>
+        ${GR.map(g => { const l = sorPool(d, { id: '', g }), T = sumT(l);
+          return `<details class="odds"><summary>${gtag(g)} <span>${tt('part', { n: l.length, t: nf(T) })}</span></summary><p class="hint">${tt('chance_list')}</p>
+            <ol class="list">${l.slice().sort((a, b) => b.t - a.t || a.name.localeCompare(b.name)).map(x => `<li><button class="row" data-act="kid" data-u="${esc(x.u)}"><span class="nm">${esc(x.name)}</span><span class="sm">${tt('boletos_n', { n: nf(x.t) })}</span><span class="h">${nf(x.t * 100 / T)}%</span></button></li>`).join('')}</ol></details>`; }).join('')}
+        ${d.cero.length ? `<details class="odds"><summary>${tt('zero_list')} <b>${d.cero.length}</b></summary><ul class="list">${d.cero.map(x => `<li><button class="row" data-act="kid" data-u="${esc(x.u)}"><span class="nm">${esc(x.name)}</span>${gtag(x.g)}</button></li>`).join('')}</ul></details>` : ''}
+      </section>
+      <section class="card"><div class="ph"><h2>${tt('winners')} <span class="mut">${ok || ''}</span></h2>${ok ? `<button class="btn sm" data-act="copywin">${ic('copy')}${tt('copy_win')}</button>` : ''}</div>
+        ${d.gan.length ? `<ol class="wl">${d.gan.map(x => { const b = (st, k) => `<button class="btn sm" data-act="wst" data-row="${x.row}" data-u="${esc(x.u)}" data-name="${esc(x.name)}" data-st="${st}">${tt(k)}</button>`;
+          return `<li class="${x.st ? 'void' : ''}"><span class="who"><b>${esc(x.name)}</b> ${gtag(x.g)} ${x.st ? `<span class="chip bad">${tt('st_' + x.st)}</span>` : ''}<span class="pz" dir="auto">${esc(x.premio)}</span>
+            <small>${tt('boletos_n', { n: nf(x.t) })} · ${esc(x.by)} · ${esc(fdt(x.f))}</small></span><span class="wb">${x.st ? b('', 'unvoid') : b('ausente', 'absent') + b('anulado', 'void')}</span></li>`; }).join('')}</ol>` : `<p class="empty">${tt('no_winners')}</p>`}
       </section>`;
   }
 };
-async function doDraw(btn) {
-  const d = V.data, drum = $('#drum'), prize = $('#prize').value, excl = $('#excl').checked;
-  btn.disabled = true; btn.textContent = t('drawing'); drum.classList.remove('won');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const names = d.part.map(x => x.name);
-  let spin = true, delay = 60;
-  const roll = () => { if (!spin) return; drum.textContent = names[Math.floor(Math.random() * names.length)] || '…'; delay = Math.min(delay * 1.07, 240); setTimeout(roll, delay); };
-  if (!reduce) roll(); else drum.textContent = '…';
-  const wait = new Promise(r => setTimeout(r, reduce ? 300 : 2600));
-  try {
-    const [r] = await Promise.all([api('adm_sorteo', { g: V.sg, premio: prize, excl }), wait]);
-    spin = false; V.data = r;
-    vSor.draw(r);
-    const dr = $('#drum'), w = r.win;
-    dr.innerHTML = `${esc(w.name)}<small>${tt('chance', { t: w.t, of: w.of, p: Math.round(w.t * 1000 / w.of) / 10 })}</small>`;
-    dr.classList.add('won'); $('#prize').value = prize; $('#excl').checked = excl;
-    if (!reduce) confetti(dr.parentNode);
-  } catch (e) { spin = false; drum.textContent = errText(e); btn.disabled = false; btn.textContent = t('go_draw'); }
+const prizeSave = async list => { sorMerge(await api('adm_premios', { list: list.map(x => ({ id: x.id, g: x.g, p: x.p, n: x.n })), rev: V.data.rev })); redraw(); };
+async function prizeMove(i, by) {
+  const l = V.data.prem.slice(), k = i + by; if (k < 0 || k >= l.length) return;
+  [l[i], l[k]] = [l[k], l[i]];
+  dlg.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try { await prizeSave(l); prizeDialog(k); } catch (e) { closeDlg(); toast(errText(e)); }
 }
-function confetti(box) {
-  const c = ['#F2C418', '#fff', '#E06A4E', '#5B9BE6', '#3CC29A'];
-  for (let i = 0; i < 46; i++) {
-    const s = document.createElement('i'); s.className = 'conf';
-    s.style.cssText = `left:${Math.random() * 100}%;background:${c[i % c.length]};animation-delay:${Math.random() * .5}s;animation-duration:${1.8 + Math.random() * 1.4}s`;
-    box.appendChild(s); setTimeout(() => s.remove(), 4000);
+function prizeDialog(i) {
+  const list = V.data.prem, cur = list[i], last = list[list.length - 1];
+  let g = cur ? cur.g : last ? last.g : 'todos';
+  dlg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgh"><h2 id="dlgh">${tt(cur ? 'edit_prize' : 'add_prize')}</h2>
+    <label class="f">${tt('prize_name')}${cur ? `<input id="pp" type="text" maxlength="80" dir="auto" value="${esc(cur.p)}">` : `<textarea id="pp" rows="4" dir="ltr" placeholder="Bicicleta&#10;3 x Gorra&#10;10 x Pelota"></textarea><span class="hint">${tt('prize_hint')}</span>`}</label>
+    ${cur ? `<label class="f">${tt('qty')}<input id="pq" type="number" inputmode="numeric" min="1" max="200" step="1" value="${cur.n}"></label>` : ''}
+    <div class="f">${tt('for_who')}<div class="seg vis" role="group">${['todos'].concat(GR).map(k => `<button type="button" data-pg="${k}" aria-pressed="${k === g}">${tt(k === 'todos' ? 'vis_todos' : 'g_' + k)}</button>`).join('')}</div></div>
+    <p class="err" id="pe"></p>
+    <div class="foot">${cur ? `<button class="btn bad" id="pd">${ic('trash')}${tt('del')}</button><button class="btn" data-act="prizemove" data-i="${i}" data-by="-1" ${i ? '' : 'disabled'} aria-label="${tt('up')}">↑</button><button class="btn" data-act="prizemove" data-i="${i}" data-by="1" ${i < list.length - 1 ? '' : 'disabled'} aria-label="${tt('down')}">↓</button><span class="gap"></span>` : ''}
+      <button class="btn" data-act="close">${tt('cancel')}</button><button class="btn pri" id="ps">${tt('save')}</button></div></div>`;
+  openDlg();
+  dlg.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { g = b.dataset.pg; dlg.querySelectorAll('[data-pg]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $('#ps').onclick = async () => {
+    const b = $('#ps'), v = $('#pp').value; let l = list.slice();
+    if (cur) l[i] = Object.assign({}, cur, { p: v, g, n: $('#pq').value });
+    else l = l.concat(v.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const m = /^(\d{1,3})\s*[x×*]\s*(.+)$/i.exec(x); return { id: '', g, p: m ? m[2] : x, n: m ? +m[1] : 1 }; }));
+    if (l.length === list.length && !cur) { $('#pe').textContent = t('E_PNOMBRE'); return; }
+    b.disabled = true; $('#pe').textContent = '';
+    try { await prizeSave(l); closeDlg(); toast(t('saved')); } catch (e) { $('#pe').textContent = errText(e); b.disabled = false; }
+  };
+  if (cur) $('#pd').onclick = () => confirmDlg(t('del_prize_q', { name: cur.p }), t('del'), () => prizeSave(list.filter((x, k) => k !== i)));
+}
+
+// ---------- sorteo: la pantalla grande. La ven los niños, así que siempre está en español ----------
+const sEl = $('#stage');
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WHO = { todos: 'para todo el campamento', jovenes: 'para los jóvenes', mayores: 'para los mayores' };
+const bol = n => nf(n) + (n === 1 ? ' boleto' : ' boletos');
+let ST = null, wake = null;
+const ord = n => n + (/(^|[^1])[13]$/.test(n) ? '.er' : '.º');
+function openStage(i, test) {
+  ST = { i: i < 0 ? firstPrize() : i, top: i < 0, test, ph: 'load', wins: [], n: 1 };
+  sEl.innerHTML = `<header><img src="../assets/logo.png" alt=""><span>Gran sorteo<small>Gan Israel Barcelona</small></span>${test ? '<em>PRUEBA</em>' : ''}
+      <button data-s="top" aria-label="Los que más boletos tienen">${ic('cup')}</button><button data-s="snd" aria-label="Sonido"></button>${document.documentElement.requestFullscreen ? `<button data-s="full" aria-label="Pantalla completa">${ic('full')}</button>` : ''}<button data-s="close" aria-label="Cerrar">${ic('x')}</button></header>
+    <div class="s-mid"><div class="s-prize"></div><div class="tk"><div class="tk-in" aria-live="polite"></div></div><p class="s-sub"></p></div><footer></footer>`;
+  sEl.hidden = false; document.body.style.overflow = 'hidden';
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (ST) wake = w; else w.release(); }).catch(() => {});
+  sLoad();
+}
+// Justo al abrir la pantalla se cuentan otra vez los boletos: hasta ese momento los niños pueden seguir sumando.
+async function sLoad() {
+  const me = ST, id = V.data.prem[me.i] && V.data.prem[me.i].id;
+  me.ph = 'load'; me.retry = sLoad; sPaint();
+  try {
+    const d = await api('adm_sorteo_info'); if (ST !== me) return;
+    V.data = d; V.at = hm();
+    if (!d.prem.length) return closeStage();
+    const k = d.prem.findIndex(x => x.id === id); me.i = me.top || k < 0 ? firstPrize() : k;
+    me.ph = me.top && d.part.length ? 'top' : 'ready'; me.top = false; me.pop = true; sPaint();
+  } catch (e) { sFail(me, e); }
+}
+function sFail(me, e) {
+  if (ST !== me) return;
+  if (e.message === 'E_SESSION') return closeStage();
+  me.err = TX.es[e.message] || e.message; me.ph = 'error'; sPaint();
+}
+// Mientras la pantalla espera, los boletos se actualizan solos cada minuto.
+setInterval(async () => {
+  const me = ST, ph = me && me.ph; if (!me || document.hidden || !dlg.hidden || !['top', 'ready'].includes(ph)) return;
+  try {
+    const d = await api('adm_sorteo_info'); if (ST !== me || me.ph !== ph || !dlg.hidden) return;
+    const id = V.data.prem[me.i].id, k = d.prem.findIndex(x => x.id === id); if (k < 0) return;
+    V.data = d; V.at = hm(); me.i = k; sPaint();
+  } catch (e) { if (e.message === 'E_SESSION') closeStage(); }
+}, 60000);
+function closeStage() {
+  if (!ST) return;
+  ST = null; sEl.hidden = true; sEl.innerHTML = ''; document.body.style.overflow = '';
+  if (wake) { wake.release().catch(() => {}); wake = null; }
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (S.t && V.view === 'sorteo') redraw();
+}
+const sLeft = pr => ST.test ? pr.n : pr.left;
+const sNext = () => { const l = V.data.prem; for (let k = ST.i - 1; k >= 0; k--) if (sLeft(l[k]) > 0) return k; return ST.test ? -1 : lastWith(l); };
+function sPaint() {
+  const d = V.data, pr = d.prem[ST.i], box = sEl.querySelector('.tk-in'), sub = sEl.querySelector('.s-sub'), foot = sEl.querySelector('footer'), tk = sEl.querySelector('.tk');
+  const pool = sorPool(d, pr), left = sLeft(pr), nx = sNext(), many = ST.wins.length > 1;
+  sEl.dataset.ph = ST.ph;
+  sEl.querySelector('[data-s=snd]').innerHTML = ic(S.mute ? 'mute' : 'snd');
+  const isTop = ST.ph === 'top', nav = ['ready', 'won'].includes(ST.ph);
+  sEl.querySelector('[data-s=top]').disabled = !nav || !d.part.length;
+  sEl.querySelector('.s-prize').innerHTML = isTop ? '<div><small>Antes de empezar</small><h2>Los que más boletos tienen</h2></div>' : ST.ph === 'load' ? '' :
+    `<button data-s="prev" aria-label="Premio anterior" ${nav && ST.i < d.prem.length - 1 ? '' : 'disabled'}>‹</button>
+    <div><small>${ord(ST.i + 1)} premio · ${WHO[pr.g]}</small><h2 dir="auto">${esc(pr.p)}</h2></div>
+    <button data-s="nextp" aria-label="Premio siguiente" ${nav && ST.i ? '' : 'disabled'}>›</button>`;
+  tk.classList.toggle('many', isTop || (ST.ph === 'won' && many)); tk.classList.toggle('won', ST.ph === 'won');
+  const B = (s, txt, c) => `<button class="${c || ''}" data-s="${s}">${txt}</button>`;
+  if (ST.ph === 'load') {
+    box.innerHTML = '<p class="q">Contando los boletos…</p>'; sub.textContent = ''; foot.innerHTML = '';
+  } else if (isTop) {
+    const l = topKids(d);
+    box.innerHTML = `<ol class="top5 ${ST.pop ? 'pop' : ''}">${l.map((x, k) => `<li class="r${x.n}" style="--k:${l.length - 1 - k}"><i>${x.n}</i><b>${esc(x.name)}</b><span>${bol(x.t)}</span></li>`).join('')}</ol>`;
+    ST.pop = false; sub.textContent = 'Cada boleto es una oportunidad más, ¡pero puede ganar cualquiera!';
+    foot.innerHTML = B('start', d.gan.some(x => !x.st) ? 'Seguir con el sorteo' : '¡Empezar el sorteo!', 'main');
+  } else if (ST.ph === 'ready') {
+    const can = left > 0 && pool.length;
+    box.innerHTML = `<p class="q">${left ? pool.length ? '¿Quién será?' : 'No quedan participantes' : '¡Premio entregado!'}</p>`;
+    sub.textContent = can ? `${pool.length} participantes · ${bol(sumT(pool))}${pr.n > 1 ? ` · ${left === 1 ? 'queda 1 premio' : `quedan ${left} premios`}` : ''}` : '';
+    const all = Math.min(left, pool.length);
+    foot.innerHTML = can ? B('draw', '¡Sortear!', 'main') + (all > 1 ? B('drawall', `Sortear los ${all} a la vez`) : '') : nx >= 0 ? B('next', 'Siguiente premio', 'main') : B('close', 'Terminar', 'main');
+  } else if (ST.ph === 'spin') {
+    sub.textContent = 'Sorteando…'; foot.innerHTML = '';
+  } else if (ST.ph === 'error') {
+    box.innerHTML = `<p class="q sm">${esc(ST.err)}</p>`; sub.textContent = '';
+    foot.innerHTML = B('again', 'Intentar otra vez', 'main') + B('back', 'Volver');
+  } else {
+    box.innerHTML = many ? `<ol class="grid-w">${ST.wins.map((w, k) => `<li style="--k:${k}"><b>${esc(w.name)}</b>${ST.test ? '' : `<button data-s="gone" data-k="${k}">No está</button>`}</li>`).join('')}</ol>`
+      : `<div class="one"><p>¡Mazal tov!</p><h3 style="--len:${Math.max(12, ST.wins[0].name.length)}">${esc(ST.wins[0].name)}</h3></div>`;
+    sub.textContent = many ? '¡Mazal tov!' : `Participó con ${bol(ST.wins[0].t)}`;
+    foot.innerHTML = (left > 0 && !ST.test && pool.length ? B('back', `Sortear otro (${left === 1 ? 'queda 1' : 'quedan ' + left})`, 'main') + (nx >= 0 && nx !== ST.i ? B('next', 'Siguiente premio') : '')
+      : nx >= 0 && nx !== ST.i ? B('next', 'Siguiente premio', 'main') : B('close', 'Terminar', 'main'))
+      + (many || ST.test ? '' : B('gone', 'No está: sortear otra vez', 'quiet')) + (ST.test ? B('back', 'Repetir la prueba') : '');
+  }
+  const f = foot.querySelector('.main'); if (f) f.focus({ preventScroll: true });
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// La misma tirada (rid) se puede pedir varias veces: el servidor contesta siempre con los mismos ganadores.
+async function sAsk(req) {
+  for (let k = 0; ; k++) {
+    try { return await api('adm_sorteo', req); }
+    catch (e) { if (e.message !== 'E_NET' || k >= 2) throw e; await sleep(1500 * (k + 1)); }
   }
 }
+async function sDraw(n, before, req) {
+  const me = ST, pr = V.data.prem[ST.i], names = sorPool(V.data, pr).map(x => x.name);
+  audio();
+  me.ph = 'spin'; me.wins = []; me.n = n; me.retry = () => sDraw(me.n, me.before, me.req);
+  me.req = req || { pid: pr.id, n, excl: exclOn(), test: me.test, rid: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) };
+  me.before = before || null;
+  sPaint();
+  const R = reel(sEl.querySelector('.tk-in'), names);
+  try {
+    const t0 = Date.now();
+    if (me.before) { sorMerge(await api('adm_sorteo_marcar', me.before)); me.before = null; }
+    const r = await sAsk(me.req);
+    if (ST !== me) { if (V.data && V.view === 'sorteo') { sorMerge(r); redraw(); } return; }
+    await sleep(Math.max(0, 1400 - (Date.now() - t0)));
+    await R.stop(r.wins[0].name, r.wins.length > 1 ? 3200 : 5600);
+    if (ST !== me) return;
+    if (me.test) V.data.rev = r.rev; else sorMerge(r);
+    me.wins = r.wins; me.ph = 'won'; sPaint(); fanfare(); bigConfetti();
+  } catch (e) {
+    R.kill(); sFail(me, e);
+  }
+}
+// Rodillo de nombres: gira a velocidad constante hasta que llega la respuesta y luego frena justo en el ganador.
+function reel(box, names) {
+  const order = names.slice(); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const el = document.createElement('div'); el.className = 'reel'; box.innerHTML = ''; box.appendChild(el);
+  const rows = [0, 1, 2, 3, 4].map(() => { const r = document.createElement('div'); el.appendChild(r); return r; });
+  const over = {}, name = i => over[i] ?? order[((i % order.length) + order.length) % order.length] ?? '…';
+  const V0 = 15; let pos = 0, last = performance.now(), mode = 'run', raf = 0, from = 0, to = 0, t0 = 0, D = 1, done = null, seen = 0;
+  const paint = () => {
+    const H = el.clientHeight / 3, W = el.clientWidth, c = Math.round(pos);
+    rows.forEach((r, k) => {
+      const i = c + k - 2, y = i - pos, s = name(i);
+      const fs = Math.min(H * .66, W / (.6 * Math.max(8, s.length))), dos = fs < 22; // en el móvil, los nombres largos van en dos líneas
+      r.textContent = s; r.style.fontSize = (dos ? 22 : fs) + 'px'; r.style.whiteSpace = dos ? 'normal' : '';
+      r.style.height = H + 'px'; r.style.transform = `translateY(${(y + 1) * H}px)`; r.style.opacity = Math.max(.12, 1 - Math.abs(y) * .75);
+    });
+    if (c !== seen) { seen = c; tick(); }
+  };
+  const step = now => {
+    if (mode === 'run') pos += V0 * Math.min(.1, (now - last) / 1000);
+    else { const k = Math.min(1, (now - t0) / D); pos = from + (to - from) * (1 - Math.pow(1 - k, 4)); if (k >= 1) { paint(); el.classList.add('hit'); setTimeout(done, 550); return; } }
+    last = now; paint(); raf = requestAnimationFrame(step);
+  };
+  if (calm()) { rows[2].textContent = '…'; } else raf = requestAnimationFrame(step);
+  return {
+    kill: () => cancelAnimationFrame(raf),
+    stop: (win, ms) => calm() ? sleep(300) : new Promise(res => {
+      done = res; D = ms; from = pos; to = Math.ceil(pos) + Math.round(V0 * ms / 4000);
+      // El ganador solo aparece al final, no justo antes ni después.
+      const others = order.filter(x => x !== win);
+      for (let i = to - 4; i <= to + 2; i++) if (name(i) === win && others.length) over[i] = others[((i % others.length) + others.length) % others.length];
+      over[to] = win; t0 = performance.now(); mode = 'stop';
+    })
+  };
+}
+function bigConfetti() {
+  if (calm() || !ST) return;
+  const c = ['#F2C418', '#fff', '#E06A4E', '#5B9BE6', '#3CC29A', '#B58CF0'];
+  for (let i = 0; i < 110; i++) {
+    const s = document.createElement('i'); s.className = 'conf';
+    s.style.cssText = `left:${Math.random() * 100}%;background:${c[i % c.length]};--r:${Math.round(360 + Math.random() * 720)}deg;animation-delay:${Math.random() * .9}s;animation-duration:${2.4 + Math.random() * 2}s`;
+    sEl.appendChild(s); setTimeout(() => s.remove(), 5600);
+  }
+}
+// Sonido sin archivos: un clic por nombre y una fanfarria al final.
+let AC = null;
+function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function note(f, at, len, vol, type) {
+  if (!AC || S.mute) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t1 = AC.currentTime + at;
+  o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, t1); g.gain.exponentialRampToValueAtTime(.0001, t1 + len);
+  o.connect(g).connect(AC.destination); o.start(t1); o.stop(t1 + len);
+}
+const tick = () => note(1150, 0, .035, .12, 'square');
+const fanfare = () => [[523, 0], [659, .13], [784, .26], [1047, .4], [784, .58], [1047, .7]].forEach(([f, at], i) => { note(f, at, i === 5 ? .9 : .22, .3); note(f / 2, at, i === 5 ? .9 : .22, .18); });
+const SACT = {
+  close: () => { if (ST.ph !== 'spin') closeStage(); },
+  snd: () => { S.mute = !S.mute; save(); sEl.querySelector('[data-s=snd]').innerHTML = ic(S.mute ? 'mute' : 'snd'); },
+  full: () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); },
+  prev: () => { ST.i++; SACT.back(); }, nextp: () => { ST.i--; SACT.back(); },
+  top: () => { ST.ph = 'top'; ST.wins = []; ST.pop = true; sPaint(); }, start: () => SACT.back(),
+  next: () => { const k = sNext(); if (k >= 0) ST.i = k; SACT.back(); },
+  back: () => {
+    // Después de un fallo de red puede que la tirada sí se guardara: se leen otra vez los datos antes de seguir.
+    if (ST.ph === 'error') return sLoad();
+    ST.ph = 'ready'; ST.wins = []; sPaint();
+  },
+  draw: () => sDraw(1), drawall: () => sDraw(sLeft(V.data.prem[ST.i])),
+  again: () => ST.retry(),
+  gone: el => {
+    const w = ST.wins[+el.dataset.k || 0], row = V.data.gan.find(x => x.rid === ST.req.rid && x.u === w.u && !x.st); if (!row) return;
+    dlg.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true" dir="ltr" lang="es"><p style="font-size:19px;margin:0 0 14px">¿${esc(w.name)} no está? Se sortea otra vez y ya no participa.</p>
+      <div class="foot"><button class="btn" data-act="close">Cancelar</button><button class="btn pri" id="cy">Sortear otra vez</button></div></div>`;
+    openDlg(); $('#cy').onclick = () => { closeDlg(); sDraw(1, { row: row.row, u: row.u, st: 'ausente' }); };
+  }
+};
+sEl.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b && ST && !b.disabled) SACT[b.dataset.s](b); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && ST && dlg.hidden) SACT.close(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ST && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (ST) wake = w; else w.release(); }).catch(() => {}); });
 
 // ---------- 5 y 6. Niños ----------
 const vNinos = {
@@ -728,10 +991,15 @@ const ACT = {
   markall: el => { V.data.list.filter(x => x.g === el.dataset.g && !x.test).forEach(x => V.sel.add(x.u)); redraw(); },
   seladd: () => addDialog([...V.sel], () => { V.sel = null; load('boletos', true); }),
   copy: () => copyTable(),
-  sg: el => { V.sg = el.dataset.g; load('sorteo'); },
-  draw: el => doDraw(el),
-  void: el => confirmDlg(el.dataset.on === '1' ? t('void_q', { name: el.dataset.name }) : t('unvoid') + ': ' + el.dataset.name, t(el.dataset.on === '1' ? 'void' : 'unvoid'),
-    async () => { V.data = await api('adm_sorteo_anular', { g: V.sg, row: +el.dataset.row, u: el.dataset.u, on: el.dataset.on === '1' }); redraw(); }),
+  stage: el => openStage(el.dataset.i === undefined ? -1 : +el.dataset.i, el.dataset.test === '1'),
+  prizeadd: () => prizeDialog(-1),
+  prizeedit: el => prizeDialog(+el.dataset.i),
+  prizemove: el => prizeMove(+el.dataset.i, +el.dataset.by),
+  excl: () => { S.excl = !exclOn(); save(); redraw(); },
+  absel: el => { V.dia = +el.dataset.d; go('respuestas'); },
+  copywin: () => copyText(V.data.gan.filter(x => !x.st).reverse().map(x => [x.premio, x.name, TX.es['g_' + x.g]].join('\t')).join('\n'), t('copied_win')),
+  wst: el => confirmDlg(t({ ausente: 'absent_q', anulado: 'void_q', '': 'unvoid_q' }[el.dataset.st], { name: el.dataset.name }), t({ ausente: 'absent', anulado: 'void', '': 'unvoid' }[el.dataset.st]),
+    async () => { sorMerge(await api('adm_sorteo_marcar', { row: +el.dataset.row, u: el.dataset.u, st: el.dataset.st })); redraw(); }),
   newkid: () => kidForm(null),
   editkid: () => kidForm(V.data),
   kidadd: () => addDialog([V.data.u], () => load('kid', true), V.data.name),
