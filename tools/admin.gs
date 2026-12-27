@@ -7,7 +7,7 @@
 //
 // Hojas nuevas:
 //   Madrijim (usuario, clave, nombre, idioma, activo)  <- la llenamos a mano: idioma he/es, activo NO = sin acceso
-//   Sorteo, Registro, Marcas                            <- se crean solas
+//   Premios, Sorteo, Registro, Marcas                   <- se crean solas
 // Los errores se devuelven como códigos (E_...) y la página los traduce al hebreo o al español.
 
 var ADM_TTL = 21600; // 6 horas (el máximo de CacheService). Cada acción renueva la sesión.
@@ -282,50 +282,130 @@ function admExtraBorrar(p, m) {
   forget('Extras');
   return admNino({ u: p.u });
 }
-var SORTEO_HDR = ['fecha', 'grupo', 'usuario', 'nombre', 'boletos', 'premio', 'madrij', 'estado'];
+// Hoja Premios (id, grupo, premio, cantidad): la lista de premios, en el orden en que se sortean. grupo = jovenes, mayores o todos.
+// Hoja Sorteo: una fila por ganador. estado: vacío = premio entregado, ausente = no estaba (ya no participa), anulado = no cuenta (vuelve a participar).
+var SORTEO_HDR = ['fecha', 'grupo', 'usuario', 'nombre', 'boletos', 'premio', 'madrij', 'estado', 'premio_id', 'tirada'];
+var PREMIOS_HDR = ['id', 'grupo', 'premio', 'cantidad'];
 function admGanadores() {
   var s = admSheet('Sorteo'), out = [];
   if (!s) return out;
   for (var i = 1; i < s.v.length; i++) {
     var r = s.v[i]; if (!String(r[s.col('usuario')]).trim()) continue;
     out.push({ row: i + 1, f: admTxt(r[s.col('fecha')]), g: norm(r[s.col('grupo')]), u: String(r[s.col('usuario')]).trim(), name: String(r[s.col('nombre')]),
-      t: +r[s.col('boletos')] || 0, premio: String(r[s.col('premio')]), by: String(r[s.col('madrij')]), anulado: norm(r[s.col('estado')]) === 'anulado' });
+      t: +r[s.col('boletos')] || 0, premio: String(r[s.col('premio')]), by: String(r[s.col('madrij')]), st: norm(r[s.col('estado')]),
+      pid: String(r[s.col('premio_id')]).trim(), rid: String(r[s.col('tirada')]).trim() });
   }
   return out;
 }
-function admSorteoInfo(p) {
-  var g = norm(p.g), X = admBase(), tot = admTot(X.T);
-  var part = X.users.filter(function (r) { return norm(r.grupo) === g && norm(r.prueba) !== 'si'; })
-    .map(function (r) { return { u: r.usuario, name: r.nombre, t: tot[norm(r.usuario)] || 0 }; })
-    .filter(function (x) { return x.t > 0; });
-  return { g: g, part: part, gan: admGanadores().filter(function (x) { return x.g === g; }).reverse() };
-}
-function admSorteo(p, m) {
-  if (GRUPOS.indexOf(norm(p.g)) < 0) fail('E_GRUPO');
-  return admLock(function () {
-    var info = admSorteoInfo(p), won = {};
-    if (p.excl) info.gan.forEach(function (x) { if (!x.anulado) won[norm(x.u)] = 1; });
-    var pool = info.part.filter(function (x) { return !won[norm(x.u)]; }), total = pool.reduce(function (a, x) { return a + x.t; }, 0);
-    if (!total) fail('E_NOPART');
-    var r = Math.random() * total, w = pool[pool.length - 1];
-    for (var i = 0; i < pool.length; i++) { r -= pool[i].t; if (r < 0) { w = pool[i]; break; } }
-    tab('Sorteo', SORTEO_HDR).appendRow([new Date(), info.g, w.u, w.name, w.t, admSafe(String(p.premio || '').slice(0, 80)), m.nombre || m.usuario, '']);
-    forget('Sorteo');
-    admLog(m, 'sorteo', info.g + ' · ' + w.name + ' · ' + (p.premio || ''));
-    var out = admSorteoInfo(p);
-    out.win = { u: w.u, name: w.name, t: w.t, of: total, n: pool.length };
-    return out;
+function admPremiosLista() {
+  return rows('Premios').filter(function (r) { return r.id && r.premio; }).map(function (r) {
+    var g = norm(r.grupo); return { id: r.id, g: GRUPOS.indexOf(g) >= 0 ? g : 'todos', p: r.premio, n: Math.max(1, Math.floor(+r.cantidad) || 1) };
   });
 }
-function admSorteoAnular(p, m) {
+function admPremiosRev(l) { return hash(JSON.stringify(l.map(function (x) { return [x.id, x.g, x.p, x.n]; }))); }
+function admQuedan(pr, gan) { return Math.max(0, pr.n - gan.filter(function (w) { return w.pid === pr.id && !w.st; }).length); }
+// Lo que cambia con cada tirada: ganadores y premios que quedan.
+function admSorteoEstado() {
+  forget('Premios');
+  var gan = admGanadores(), prem = admPremiosLista(), rev = admPremiosRev(prem);
+  prem.forEach(function (x) { x.left = admQuedan(x, gan); });
+  return { gan: gan.reverse(), prem: prem, rev: rev };
+}
+function admParticipantes(X) {
+  var tot = admTot(X.T);
+  return X.users.filter(function (r) { return norm(r.prueba) !== 'si'; }).map(function (r) { return { u: r.usuario, name: r.nombre, g: norm(r.grupo), t: tot[norm(r.usuario)] || 0 }; });
+}
+// Los boletos se cuentan en cada petición (también en cada tirada): nunca se guarda una lista fija.
+function admReparto(out, all) {
+  out.part = all.filter(function (x) { return x.t > 0; });
+  out.cero = all.filter(function (x) { return !(x.t > 0); });
+}
+function admSorteoInfo() {
+  var X = admBase(), all = admParticipantes(X), out = admSorteoEstado(), ab = {}, test = admTestSet(X.users);
+  admReparto(out, all);
+  // Días con respuestas abiertas en los que todavía no se eligió ninguna: esos boletos faltan en el sorteo.
+  X.open.forEach(function (r) { if (test[norm(r.usuario)]) return; var k = norm(r.grupo) + '|' + r.dia; ab[k] = ab[k] || 0; if (norm(r.premio) === 'si') ab[k]++; });
+  out.ab = Object.keys(ab).filter(function (k) { return !ab[k]; }).map(function (k) { return { g: k.split('|')[0], d: +k.split('|')[1] }; });
+  return out;
+}
+// Elige n niños distintos; cada boleto es una oportunidad.
+function admElegir(pool, n) {
+  var p = pool.slice(), out = [];
+  while (p.length && out.length < n) {
+    var r = Math.random() * p.reduce(function (a, x) { return a + x.t; }, 0), k = p.length - 1;
+    for (var i = 0; i < p.length; i++) { r -= p[i].t; if (r < 0) { k = i; break; } }
+    out.push(p.splice(k, 1)[0]);
+  }
+  return out;
+}
+// p: { pid, n, excl, rid, test }. rid identifica la tirada: si la respuesta se perdió por la red y la página
+// repite la petición, se devuelven los mismos ganadores en lugar de sortear otra vez. test = ensayo, no escribe nada.
+function admSorteo(p, m) {
+  // Lo lento (leer y calcular) va antes del candado.
+  var all = admParticipantes(admBase()), rid = String(p.rid || '').slice(0, 40), wins = null, pr = null, nuevo = false;
+  var tirar = function () {
+    forget('Premios');
+    var gan = admGanadores(), ya = rid && !p.test ? gan.filter(function (w) { return w.rid === rid; }) : [];
+    if (ya.length) { wins = ya.map(function (w) { return { u: w.u, name: w.name, g: w.g, t: w.t }; }); return; }
+    pr = admPremiosLista().filter(function (x) { return x.id === String(p.pid); })[0];
+    if (!pr) fail('E_PREMIO');
+    var left = p.test ? pr.n : admQuedan(pr, gan), out = {};
+    if (!left) fail('E_AGOTADO');
+    gan.forEach(function (w) { if (w.st === 'ausente' || (!w.st && (p.excl !== false || w.pid === pr.id))) out[norm(w.u)] = 1; });
+    var pool = all.filter(function (x) { return x.t > 0 && (pr.g === 'todos' || x.g === pr.g) && !out[norm(x.u)]; });
+    if (!pool.length) fail('E_NOPART');
+    wins = admElegir(pool, Math.min(Math.max(1, Math.floor(+p.n) || 1), left));
+    if (p.test) return;
+    var sh = tab('Sorteo', SORTEO_HDR), at = new Date(), row = sh.getLastRow() + 1;
+    sh.getRange(row, 6, wins.length, 1).setNumberFormat('@');
+    sh.getRange(row, 1, wins.length, SORTEO_HDR.length).setValues(wins.map(function (w) {
+      return [at, w.g, w.u, w.name, w.t, admSafe(pr.p), m.nombre || m.usuario, '', pr.id, rid];
+    }));
+    SpreadsheetApp.flush(); nuevo = true;
+  };
+  if (p.test) tirar(); else admLock(tirar);
+  if (nuevo) admLog(m, 'sorteo', (pr.p + ' · ' + wins.map(function (w) { return w.name; }).join(', ')).slice(0, 500));
+  var res = admSorteoEstado(); res.wins = wins; admReparto(res, all);
+  return res;
+}
+// st: 'ausente' (no está: se sortea otra vez sin él), 'anulado' (no cuenta) o '' (se restaura).
+function admSorteoMarcar(p, m) {
+  var st = ['ausente', 'anulado'].indexOf(p.st) >= 0 ? p.st : '';
   admLock(function () {
     var s = admSheet('Sorteo'), r = s && s.v[+p.row - 1];
     if (!r || norm(r[s.col('usuario')]) !== norm(p.u)) fail('E_CHANGED');
-    s.sh.getRange(+p.row, s.col('estado') + 1).setValue(p.on === false ? '' : 'anulado');
-    admLog(m, 'anular_sorteo', String(r[s.col('nombre')]));
+    if (!st && norm(r[s.col('estado')])) {
+      forget('Premios');
+      var pr = admPremiosLista().filter(function (x) { return x.id === String(r[s.col('premio_id')]).trim(); })[0];
+      if (pr && !admQuedan(pr, admGanadores())) fail('E_AGOTADO');
+    }
+    s.sh.getRange(+p.row, s.col('estado') + 1).setValue(st);
+    SpreadsheetApp.flush();
+    admLog(m, st === 'ausente' ? 'ausente' : st ? 'anular_sorteo' : 'restaurar_sorteo', r[s.col('nombre')] + ' · ' + r[s.col('premio')]);
   });
-  forget('Sorteo');
-  return admSorteoInfo(p);
+  return admSorteoEstado();
+}
+// Guarda la lista de premios entera (añadir, cambiar, borrar y ordenar se hacen en la página). rev = la versión que vio el madrij.
+function admPremiosGuardar(p, m) {
+  var ids = {}, list = (p.list || []).slice(0, 100).map(function (x) {
+    var g = norm(x.g), t = String(x.p || '').trim().slice(0, 80), n = Math.floor(+x.n), id = String(x.id || '');
+    if (!t) fail('E_PNOMBRE');
+    if (g !== 'todos' && GRUPOS.indexOf(g) < 0) fail('E_GRUPO');
+    if (!(n >= 1 && n <= 200)) fail('E_CANT');
+    if (!/^p[a-z0-9]{4,20}$/.test(id) || ids[id]) id = 'p' + Utilities.getUuid().replace(/-/g, '').slice(0, 9);
+    ids[id] = 1;
+    return [id, g, admSafe(t), String(n)];
+  });
+  admLock(function () {
+    forget('Premios');
+    if (String(admPremiosRev(admPremiosLista())) !== String(p.rev)) fail('E_CHANGED');
+    var sh = tab('Premios', PREMIOS_HDR), last = sh.getLastRow();
+    if (last > 1) sh.getRange(2, 1, last - 1, PREMIOS_HDR.length).clearContent();
+    if (list.length) { var rg = sh.getRange(2, 1, list.length, PREMIOS_HDR.length); rg.setNumberFormat('@'); rg.setValues(list); }
+    SpreadsheetApp.flush();
+  });
+  admLog(m, 'premios', list.map(function (x) { return x[3] + ' × ' + x[2]; }).join(', ').slice(0, 500));
+  return admSorteoEstado();
 }
 
 // ---------- 4. Estadística de las preguntas ----------
@@ -484,7 +564,7 @@ function admRegistro() {
 var ADM = {
   adm_logout: admLogout, adm_hoy: admHoy, adm_marcas: admMarcas, adm_marcar: admMarcar, adm_abiertas: admAbiertas, adm_premio: admPremio,
   adm_boletos: admBoletos, adm_extra: admExtra, adm_extra_borrar: admExtraBorrar,
-  adm_sorteo_info: admSorteoInfo, adm_sorteo: admSorteo, adm_sorteo_anular: admSorteoAnular,
+  adm_sorteo_info: admSorteoInfo, adm_sorteo: admSorteo, adm_sorteo_marcar: admSorteoMarcar, adm_premios: admPremiosGuardar,
   adm_preguntas: admPreguntas, adm_ninos: admNinos, adm_nino: admNino, adm_guardar: admGuardar, adm_borrar: admBorrar,
   adm_revision: admRevision, adm_registro: admRegistro
 };
